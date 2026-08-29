@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% set remaining = state.calorie_goal - state.calories_today %}
+{% set pct = ((state.calories_today / state.calorie_goal) * 100) | round | int if state.calorie_goal else 0 %}
+
+{% block content %}
+
+{% if not state.profile.weight or not state.profile.height or not state.profile.age %}
+<div class="card" style="margin-bottom:20px;border-color:var(--border-gold);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+  <div>
+    <div class="card-title" style="margin-bottom:4px;">Finish setting up your profile</div>
+    <p style="color:var(--text-secondary);font-size:0.85rem;">Add your age, weight, height, and goal so we can personalize your calorie target — right now you're on the {{ "{:,}".format(state.calorie_goal) }} kcal default.</p>
+  </div>
+  <a href="/profile" class="btn btn-gold" style="white-space:nowrap;">Complete Profile</a>
+</div>
+{% endif %}
+
+<div class="dash-header">
+  <div class="dash-welcome">
+    <h1>Welcome back, {{ state.profile.name }}! ⚡</h1>
+    <p>Ready to cast another healthy spell today?</p>
+  </div>
+  <div class="date-btn" id="todayLabel">📅 Today</div>
+</div>
+
+<!-- Stats row -->
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="sc-label">Daily Calorie Goal</div>
+    <div><span class="sc-value">{{ "{:,}".format(state.calorie_goal) }}</span><span class="sc-unit">kcal</span></div>
+  </div>
+  <div class="stat-card">
+    <div class="sc-label">Calories Consumed</div>
+    <div><span class="sc-value">{{ "{:,}".format(state.calories_today) }}</span><span class="sc-unit">kcal</span></div>
+    <div class="sc-bar"><div class="sc-bar-fill" style="width:{{ pct if pct <= 100 else 100 }}%;background:var(--green)"></div></div>
+  </div>
+  <div class="stat-card">
+    <div class="sc-label">Protein (weekly avg)</div>
+    <div><span class="sc-value">{{ state.weekly_summary.protein_pct }}</span><span class="sc-unit">% of goal</span></div>
+    <div class="sc-bar"><div class="sc-bar-fill" style="width:{{ state.weekly_summary.protein_pct if state.weekly_summary.protein_pct <= 100 else 100 }}%;background:#a78bfa"></div></div>
+  </div>
+  <div class="ring-card" style="grid-column: span 1;">
+    <div class="ring-wrap">
+      <svg class="ring-svg" width="76" height="76" viewBox="0 0 76 76">
+        <circle class="ring-track" cx="38" cy="38" r="33"/>
+        <circle class="ring-fill" id="ringFill" cx="38" cy="38" r="33" style="stroke-dasharray:207;stroke-dashoffset:207"/>
+      </svg>
+      <div class="ring-label">
+        <span class="ring-pct">{{ pct }}%</span>
+        <span class="ring-sub">of goal</span>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:0.75rem;color:var(--text-muted);">Remaining</div>
+      <div style="font-family:var(--font-display);font-size:1.2rem;color:var(--green);font-weight:700;">{{ remaining }} kcal</div>
+    </div>
+  </div>
+</div>
+
+<div class="dash-grid-2col">
+  <!-- Weather -->
+  <div class="card" id="weatherCard">
+    <div class="card-hd">
+      <span class="card-title">Weather</span>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <h3 id="weatherCity" style="font-family:var(--font-display);font-size:1.05rem;">Loading…</h3>
+        <span id="weatherTemp" style="color:var(--text-secondary);font-size:0.85rem;"></span>
+      </div>
+      <svg class="icon" id="weatherIcon" viewBox="0 0 24 24" style="width:34px;height:34px;color:var(--gold)"><use href="#i-sun"/></svg>
+    </div>
+    <hr style="border-color:var(--border);margin:14px 0;">
+    <h4 style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:4px;">Hydration Goal</h4>
+    <h2 id="hydrationGoal" style="font-family:var(--font-display);font-size:1.5rem;">–</h2>
+    <p id="hydrationReason" style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;"></p>
+  </div>
+
+  <!-- Water tracker -->
+  <div class="card">
+    <div class="card-hd"><span class="card-title">Water Intake</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;" id="waterGlasses">
+      {% for i in range(state.water.goal) %}
+      <div class="glass {{ 'filled' if i < state.water.filled }}" data-index="{{ i }}"></div>
+      {% endfor %}
+    </div>
+    <h2 style="margin-top:14px;font-family:var(--font-display);font-size:1.2rem;">
+      <span id="waterCount">{{ state.water.filled }}</span>/{{ state.water.goal }} Glasses
+    </h2>
+  </div>
+</div>
+
+<!-- Main grid: Chart + Meals + AI Insight -->
+<div class="dash-grid-3col">
+  <div class="card">
+    <div class="card-hd">
+      <span class="card-title">Calories Overview</span>
+      <div class="card-ctrl">Week</div>
+    </div>
+    <div class="chart-area">
+      <svg class="chart-svg" id="calChart" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="chart-legend">
+      <div class="legend-lbl"><span class="legend-dot" style="background:var(--purple)"></span> Consumed</div>
+      <div class="legend-lbl"><span class="legend-dot" style="background:var(--green)"></span> Goal</div>
+    </div>
+  </div>
+
+  <!-- Today's Meals -->
+  <div class="card">
+    <div class="card-hd"><span class="card-title">Today's Meals</span></div>
+    {% for m in state.meals[-4:] %}
+    <div class="meal-item">
+      <div class="meal-thumb"><svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;color:var(--purple)"><use href="#i-book"/></svg></div>
+      <div class="meal-info">
+        <div class="meal-type">{{ m.type }}</div>
+        <div class="meal-name">{{ m.name }}</div>
+      </div>
+      <div class="meal-kcal">{{ m.kcal }} kcal</div>
+    </div>
+    {% endfor %}
+    <a href="{{ url_for('meals_page') }}" class="btn-view">View Full Log</a>
+  </div>
+
+  <!-- AI Insight -->
+  <div class="card" style="border-color:rgba(124,92,252,0.35);background:linear-gradient(160deg,rgba(124,92,252,0.08),var(--bg-card))">
+    <div class="card-title" style="margin-bottom:14px;text-align:center;">AI Insight</div>
+    <div class="ai-orb"><div class="ai-orb-shimmer"></div></div>
+    <p class="ai-text" id="coachSnippet">Loading your coaching tip…</p>
+    <a href="{{ url_for('coach_page') }}" class="btn-view" style="margin-top:14px;">View Details</a>
+  </div>
+</div>
+
+<!-- House Points + Missions -->
+<div class="dash-grid-2col">
+  <div class="card house-card">
+    <div class="card-title">House Points <svg class="icon" viewBox="0 0 24 24" style="width:15px;height:15px;color:var(--gold);vertical-align:-2px;"><use href="#i-shield"/></svg></div>
+    <div class="house-name">{{ state.house.name }}</div>
+    <div class="house-pts-num">{{ "{:,}".format(state.house.points) }}</div>
+    <div class="house-bar"><div class="house-bar-fill" style="width:{{ ((state.house.points / state.house.next_reward) * 100) | round | int if state.house.next_reward else 100 }}%"></div></div>
+    <div class="house-next">Next Reward &nbsp; {{ "{:,}".format(state.house.next_reward) }}</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span class="card-title">Today's Spells (Missions)</span></div>
+    <div id="missionList">
+      {% for m in state.missions %}
+      <div class="settings-row" data-mission="{{ m.id }}">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <svg class="icon mission-check" viewBox="0 0 24 24" style="width:18px;height:18px;color:{{ 'var(--green)' if m.done else 'var(--text-muted)' }}"><use href="#i-check"/></svg>
+          <span class="settings-row-label">{{ m.label }}</span>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" class="mission-toggle" data-id="{{ m.id }}" {{ 'checked' if m.done }}>
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Status + Vision Upload -->
+<div class="dash-grid-3eq">
+  <div class="card" style="text-align:center;border-color:rgba(61,214,140,0.25)" id="statusCard">
+    <div class="card-title" style="margin-bottom:12px;">Today's Status</div>
+    <div id="statusMsg" style="color:var(--green);font-weight:600;font-size:0.95rem;">Loading…</div>
+    <div id="statusSub" style="font-size:0.76rem;color:var(--text-muted);margin-top:4px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="margin-bottom:10px;">This Week</div>
+    <div style="font-size:0.8rem;color:var(--text-secondary);line-height:2;">
+      Calories &nbsp; <b class="gold">{{ state.weekly_summary.calories_pct }}%</b> of goal<br>
+      Protein &nbsp; <b class="gold">{{ state.weekly_summary.protein_pct }}%</b> of goal<br>
+      Water &nbsp; <b class="gold">{{ state.weekly_summary.water_pct }}%</b> of goal<br>
+      Weight change &nbsp; <b class="gold">{{ state.weekly_summary.weight_delta }} kg</b>
+    </div>
+  </div>
+
+  <div class="card" style="border-color:var(--border-gold)">
+    <div class="card-title" style="margin-bottom:12px;">Vision Spell <span class="si-badge">NEW</span></div>
+    <a href="{{ url_for('vision_page') }}" class="vision-drop" style="display:block;text-decoration:none;">
+      <div class="vision-drop-icon"><svg class="icon" viewBox="0 0 24 24" style="width:22px;height:22px;color:var(--gold)"><use href="#i-camera"/></svg></div>
+      <div class="vision-drop-text">Upload a food photo for instant AI nutrition analysis</div>
+      <span class="vision-drop-btn">✨ Analyze Food</span>
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const todayLabel = document.getElementById('todayLabel');
+  todayLabel.textContent = '📅 ' + new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+
+  // Ring animation
+  const ringFill = document.getElementById('ringFill');
+  const pct = {{ pct }};
+  window.addEventListener('load', () => {
+    const c = 2 * Math.PI * 33;
+    const offset = c - (Math.min(pct, 100) / 100) * c;
+    setTimeout(() => { ringFill.style.strokeDashoffset = offset; }, 200);
+  });
+
+  // Weather
+  fetch('/api/weather').then(r => r.json()).then(d => {
+    document.getElementById('weatherCity').textContent = d.city;
+    document.getElementById('weatherTemp').textContent = d.temp + '°C · ' + d.condition;
+    document.getElementById('hydrationGoal').textContent = d.hydration_goal + ' L';
+    document.getElementById('hydrationReason').textContent = d.hydration_reason;
+    document.getElementById('weatherIcon').querySelector('use').setAttribute('href', d.icon === 'droplet' ? '#i-droplet' : '#i-sun');
+  }).catch(() => {});
+
+  // AI coach snippet
+  fetch('/api/coach').then(r => r.json()).then(d => {
+    document.getElementById('coachSnippet').textContent = d.coach;
+  }).catch(() => {});
+
+  // Status
+  fetch('/api/status').then(r => r.json()).then(d => {
+    document.getElementById('statusMsg').textContent = d.status;
+    document.getElementById('statusSub').textContent = d.message;
+  }).catch(() => {});
+
+  // Calories chart from real history
+  fetch('/api/history').then(r => r.json()).then(h => {
+    const svg = document.getElementById('calChart');
+    const w = 600, hgt = 180, pad = 20;
+    const vals = h.calories;
+    const max = Math.max(...vals, {{ state.calorie_goal }}) * 1.05;
+    const min = 0;
+    const stepX = (w - pad) / (vals.length - 1);
+    const y = v => hgt - 15 - ((v - min) / (max - min)) * (hgt - 35);
+    const pts = vals.map((v, i) => [i * stepX + pad/2, y(v)]);
+    const linePath = 'M ' + pts.map(p => p.join(',')).join(' L ');
+    const areaPath = linePath + ` L ${pts[pts.length-1][0]},${hgt} L ${pts[0][0]},${hgt} Z`;
+    const goalY = y({{ state.calorie_goal }});
+    let svgHtml = `
+      <defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#7c5cfc" stop-opacity="0.3"/>
+        <stop offset="100%" stop-color="#7c5cfc" stop-opacity="0"/>
+      </linearGradient></defs>
+      <path d="M ${pad/2} ${goalY} L ${w} ${goalY}" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <path d="${areaPath}" fill="url(#areaGrad)" opacity="0.5"/>
+      <path d="${linePath}" fill="none" stroke="var(--purple)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    `;
+    pts.forEach((p, i) => {
+      svgHtml += `<circle cx="${p[0]}" cy="${p[1]}" r="${i === pts.length-1 ? 5 : 3.5}" fill="${i === pts.length-1 ? 'var(--gold)' : 'var(--purple)'}"/>`;
+    });
+    h.labels.forEach((lbl, i) => {
+      svgHtml += `<text x="${pts[i][0]}" y="${hgt-2}" fill="var(--text-muted)" font-size="9" font-family="Inter" text-anchor="middle">${lbl}</text>`;
+    });
+    svg.innerHTML = svgHtml;
+  }).catch(() => {});
+
+  // Missions
+  document.querySelectorAll('.mission-toggle').forEach(cb => {
+    cb.addEventListener('change', () => {
+      fetch('/api/missions', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ id: cb.dataset.id })
+      }).then(r => r.json()).then(d => {
+        const row = cb.closest('.settings-row');
+        const check = row.querySelector('.mission-check');
+        check.style.color = cb.checked ? 'var(--green)' : 'var(--text-muted)';
+        if (d.awarded) showToast('House Point earned! +50 pts for ' + '{{ state.house.name }}');
+      });
+    });
+  });
+
+  // Water glasses
+  let filled = {{ state.water.filled }};
+  const goal = {{ state.water.goal }};
+  document.querySelectorAll('#waterGlasses .glass').forEach(glass => {
+    glass.addEventListener('click', () => {
+      const idx = parseInt(glass.dataset.index, 10);
+      filled = idx < filled ? idx : idx + 1;
+      filled = Math.max(0, Math.min(goal, filled));
+      document.querySelectorAll('#waterGlasses .glass').forEach((g, i) => {
+        g.classList.toggle('filled', i < filled);
+      });
+      document.getElementById('waterCount').textContent = filled;
+      fetch('/api/water', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ filled })
+      });
+    });
+  });
+
+  // Welcome toast for brand-new Google sign-ups, sorted into a random house
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('welcome') === '1') {
+      const house = params.get('house');
+      showToast(house ? `You've been sorted into ${house}! ⚡` : 'Welcome to NutriWizard! ⚡');
+      params.delete('welcome'); params.delete('house');
+      const clean = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+      window.history.replaceState({}, '', clean);
+    }
+  })();
+</script>
+{% endblock %}

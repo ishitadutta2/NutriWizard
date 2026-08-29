@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{% block title %}Dashboard{% endblock %} – NutriWizard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/icons.css') }}"/>
+{% block extra_css %}{% endblock %}
+</head>
+<body class="dash-body {{ 'theme-light' if state and state.settings.theme == 'light' }}">
+
+<!-- Shared SVG icon sprite -->
+<svg style="display:none">
+  <defs>
+    <symbol id="i-hat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18c0-5 3-13 8-13s8 8 8 13"/><path d="M2.5 18.5h19"/><circle cx="12" cy="6.3" r="1"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M9.5 20v-5h5v5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 0 1 6 4h13.5v15H6a2 2 0 0 0-2 2V5.5Z"/><path d="M4 19.5A2 2 0 0 1 6 18h13.5"/></symbol>
+    <symbol id="i-crystal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 6 5-2 9-4 6-4-6-2-9 6-5Z"/><path d="M6 7h12"/><path d="m9 7 3 10 3-10"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17"/><path d="M8 3v4"/><path d="M16 3v4"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5a3 3 0 0 0 3 5"/><path d="M16 5h3a3 3 0 0 1-3 5"/><path d="M12 13v3"/><path d="M8.5 20h7"/><path d="M9.5 16.5h5l1 3.5h-7l1-3.5Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 4.5 6.2V12c0 5 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.5 7.5-9.5V6.2L12 3.5Z"/><path d="m9 12 2 2 4-4.5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="M12 17v4"/><path d="M3 12h4"/><path d="M17 12h4"/><path d="m6 6 2.5 2.5"/><path d="m15.5 15.5 2.5 2.5"/><path d="m18 6-2.5 2.5"/><path d="m8.5 15.5-2.5 2.5"/><circle cx="12" cy="12" r="2.2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M4.9 4.9l1.85 1.85M17.25 17.25l1.85 1.85M2.5 12h2.6M18.9 12h2.6M4.9 19.1l1.85-1.85M17.25 6.75l1.85-1.85"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l1.5-2.5h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 4.5 1.5 6 1.5 6h-15S6 14.5 6 10Z"/><path d="M10 19a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M4.9 4.9l1.85 1.85M17.25 17.25l1.85 1.85M2.5 12h2.6M18.9 12h2.6M4.9 19.1l1.85-1.85M17.25 6.75l1.85-1.85"/></symbol>
+    <symbol id="i-droplet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8s6.5 7.3 6.5 12A6.5 6.5 0 1 1 5.5 14.8c0-4.7 6.5-12 6.5-12Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/><path d="m14 6 6 6-6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5.5 5.5L20 6.5"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5c4 0 6.5-2.6 6.5-6.2 0-3-1.8-4.9-2.8-6.6-.4 1.3-1.2 2.2-2 2.2.6-2.7-.6-5.5-3-6.9.6 2.2-.2 3.8-1.7 5.3-1.6 1.6-2.5 3.3-2.5 5.6 0 3.9 2.5 6.6 5.5 6.6Z"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3"/><path d="M15.5 16.5 20 12l-4.5-4.5"/><path d="M20 12H9"/></symbol>
+  </defs>
+</svg>
+
+<canvas id="stars"></canvas>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <svg class="icon" viewBox="0 0 24 24" style="width:22px;height:22px;color:var(--gold)"><use href="#i-hat"/></svg>
+    <span>Nutri<span class="gold">Wizard</span></span>
+  </div>
+  <nav class="sidebar-nav">
+    <span class="nav-section-lbl">MAIN</span>
+    <a href="{{ url_for('dashboard') }}" class="sidebar-item {{ 'active' if active_page == 'dashboard' }}">
+      <span class="si-icon"><svg class="icon" viewBox="0 0 24 24" style="width:17px;height:17px"><use href="#i-home"/></svg></span> Dashboard
+    </a>
+    <a href="{{ url_for('meals_page') }}" class="sidebar-item {{ 'active' if active_page == 'meals' }}">
+      <span class="si-icon"><svg class="icon" viewBox="0 0 24 24" style="width:17px;height:17px"><use href="#i-book"/></svg></span> Food &amp; Meals
+    </a>
+    <a href="{{ url_for('vision_page') }}" class="sidebar-item {{ 'active' if active_page == 'vision' }}">
+      <span class="si-icon"><svg class="icon" viewBox="0 0 24 24" style="width:17px;height:17px"><use href="#i-crystal"/></svg></span> Vision Spell
+      <span class="si-badge">NEW</span>
+    </a>
+
+    <span class="nav-section-lbl">PROGRESS</span>
+    <a href="{{ url_for('progress_page') }}" class="sidebar-item {{ 'active' if active_page == 'progress' }}">
+      <span class="si-icon"><svg class="icon" viewBox="0 0 24 24" style="width:17px;height:17px"><use href="#i-chart"/></svg></span> Progress
+    </a>
+    <a href="{{ url_for('calendar_page') }}" class="sidebar-item {{ 'active' if active_page == 'calendar' }}">
+      <span class="si-icon"><svg class="icon" viewBox="0 0 24 24" style="width:17px;height:17px"><use href="#i-calendar"/></svg></span> Calendar
+    </a>
+    <a href="{{ url_for('achievements_page') }}" class="sidebar-item {{ 'active' if active_page == 'achievements' }}">
+      <span class="si-icon"><svg class="icon" viewBox="0 0 24 24" style="width:17px;height:17px"><use href="#i-trophy"/></svg></span> Achievements
+    </a>
+    <a href="{{ url_for('house_battle_page') }}" class="sidebar-item {{ 'active' if active_page == 'house-battle' }}">
+      <span class="si-icon"><svg class="icon" viewBox="0 0 24 24" style="width:17px;height:17px"><use href="#i-shield"/></svg></span> House Battle
+    </a>
+    <a href="{{ url_for('coach_page') }}" class="sidebar-item {{ 'active' if active_page == 'coach' }}">
+      <span class="si-icon"><svg class="icon" viewBox="0 0 24 24" style="width:17px;height:17px"><use href="#i-spark"/></svg></span> AI Coach
+    </a>
+
+    <span class="nav-section-lbl">ACCOUNT</span>
+    <a href="{{ url_for('profile_page') }}" class="sidebar-item {{ 'active' if active_page == 'profile' }}">
+      <span class="si-icon"><svg class="icon" viewBox="0 0 24 24" style="width:17px;height:17px"><use href="#i-user"/></svg></span> Profile
+    </a>
+    <a href="{{ url_for('settings_page') }}" class="sidebar-item {{ 'active' if active_page == 'settings' }}">
+      <span class="si-icon"><svg class="icon" viewBox="0 0 24 24" style="width:17px;height:17px"><use href="#i-gear"/></svg></span> Settings
+    </a>
+    <a href="{{ url_for('logout') }}" class="sidebar-item" onclick="return confirm('Log out of NutriWizard?');">
+      <span class="si-icon"><svg class="icon" viewBox="0 0 24 24" style="width:17px;height:17px"><use href="#i-logout"/></svg></span> Log Out
+    </a>
+  </nav>
+</aside>
+
+<!-- Main -->
+<div class="dash-main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="topbar-hamburger" onclick="toggleSidebar()" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+      <span class="topbar-brand">Nutri<span class="gold">Wizard</span></span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-greeting">
+        <div class="gt" id="greetingText">Hello,</div>
+        <div class="gn">{{ state.profile.name if state else 'Wizard' }}</div>
+      </div>
+      <button class="topbar-icon-btn" aria-label="Notifications"><svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px"><use href="#i-bell"/></svg></button>
+      <button class="topbar-icon-btn" id="themeToggleBtn" aria-label="Toggle theme" onclick="toggleTheme()">
+        <svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px" id="themeToggleIcon"><use href="{{ '#i-sun' if state and state.settings.theme == 'light' else '#i-moon' }}"/></svg>
+      </button>
+      <a href="{{ url_for('profile_page') }}" class="topbar-avatar">{{ (state.profile.name[0] if state and state.profile.name else 'W') }}</a>
+    </div>
+  </header>
+
+  <main class="dash-content">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" style="display:none;">
+  <span class="toast-icon"><svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;color:var(--gold)"><use href="#i-trophy"/></svg></span>
+  <span id="toastMsg">House Point earned!</span>
+</div>
+
+<script src="{{ url_for('static', filename='js/animation.js') }}"></script>
+<script>
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+  (function () {
+    const hour = new Date().getHours();
+    const label = hour < 12 ? 'Good Morning,' : hour < 18 ? 'Good Afternoon,' : 'Good Evening,';
+    const el = document.getElementById('greetingText');
+    if (el) el.textContent = label;
+  })();
+
+  function toggleTheme() {
+    const isLight = document.body.classList.toggle('theme-light');
+    const icon = document.getElementById('themeToggleIcon');
+    if (icon) icon.querySelector('use').setAttribute('href', isLight ? '#i-sun' : '#i-moon');
+    fetch('/api/settings', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ theme: isLight ? 'light' : 'dark' }),
+    }).catch(() => {});
+    // Keep the Settings page dropdown in sync if it's rendered on this page.
+    const select = document.getElementById('themeSelect');
+    if (select) select.value = isLight ? 'light' : 'dark';
+  }
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    toast.style.display = 'flex';
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 3200);
+  }
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

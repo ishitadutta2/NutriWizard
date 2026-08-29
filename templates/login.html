@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Login – NutriWizard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --void:#08060f;
+    --deep:#0c0a18;
+    --panel:#0e0c1a;
+    --card-solid:#141226;
+    --elevated:#1c1932;
+    --border:rgba(150,120,255,0.14);
+    --border-soft:rgba(255,255,255,0.06);
+    --border-gold:rgba(212,175,55,0.32);
+    --purple:#7c5cfc;
+    --purple-deep:#4a2fae;
+    --purple-glow:rgba(124,92,252,0.32);
+    --gold:#d4af37;
+    --gold-light:#f2d879;
+    --gold-glow:rgba(212,175,55,0.30);
+    --text:#f1eeff;
+    --text-dim:#a79cd1;
+    --text-mute:#645e86;
+    --r-sm:10px; --r-md:16px; --r-lg:22px;
+    --serif:'Cinzel',serif;
+    --sans:'Inter',sans-serif;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background:var(--void); color:var(--text); font-family:var(--sans);
+    min-height:100vh; position:relative; overflow-x:hidden;
+  }
+  a{ color:inherit; text-decoration:none; }
+  .gold{ color:var(--gold); }
+  .icon{ display:inline-block; vertical-align:middle; flex-shrink:0; }
+
+  html{ overflow-x:hidden; }
+  .split{ position:relative; z-index:2; display:grid; grid-template-columns:1fr 1fr; min-height:100vh; }
+  @media(max-width:960px){ .split{ grid-template-columns:1fr; } .brand-side{ display:none; } }
+  @media(min-width:961px) and (max-width:1180px){ .brand-side{ padding:44px 40px; } }
+
+  /* =========================================================
+     BRAND SIDE — soft gradient mesh, dot grid, feature chips
+     ========================================================= */
+  .brand-side{
+    position:relative; overflow:hidden; background:var(--panel);
+    border-right:1px solid var(--border-soft);
+    display:flex; flex-direction:column; justify-content:space-between;
+    padding:56px 60px;
+  }
+  .mesh{ position:absolute; inset:0; }
+  .mesh .blob{ position:absolute; border-radius:50%; filter:blur(70px); opacity:0.55; }
+  .mesh .b1{ width:420px; height:420px; top:-140px; left:-100px; background:radial-gradient(circle, var(--purple) 0%, transparent 70%); animation:drift1 16s ease-in-out infinite; }
+  .mesh .b2{ width:360px; height:360px; bottom:-140px; right:-100px; background:radial-gradient(circle, var(--gold) 0%, transparent 70%); opacity:0.30; animation:drift2 18s ease-in-out infinite; }
+  .mesh .b3{ width:260px; height:260px; top:38%; left:20%; background:radial-gradient(circle, #4a2fae 0%, transparent 70%); opacity:0.35; animation:drift1 20s ease-in-out infinite reverse; }
+  @keyframes drift1{ 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(40px,30px); } }
+  @keyframes drift2{ 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(-30px,-24px); } }
+  .dot-grid{
+    position:absolute; inset:0; opacity:0.5;
+    background-image:radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size:26px 26px; mask-image:radial-gradient(ellipse 80% 70% at 50% 40%, black 40%, transparent 90%);
+  }
+  .brand-fade{ position:absolute; inset:0; background:linear-gradient(180deg, transparent 0%, var(--panel) 96%); }
+
+  .brand-top{ position:relative; z-index:2; display:flex; align-items:center; gap:11px; }
+  .brand-top .icon{ width:26px; height:26px; color:var(--gold); }
+  .brand-wordmark{ font-family:var(--serif); font-size:1.15rem; font-weight:700; letter-spacing:0.3px; }
+
+  .brand-mid{ position:relative; z-index:2; max-width:420px; }
+  .brand-eyebrow{
+    display:inline-flex; align-items:center; gap:8px; font-family:var(--serif); font-size:0.68rem;
+    letter-spacing:2px; text-transform:uppercase; color:var(--gold-light);
+    border:1px solid var(--border-gold); border-radius:999px; padding:6px 14px; margin-bottom:22px;
+  }
+  .brand-eyebrow .icon{ width:11px; height:11px; }
+  .brand-heading{ font-family:var(--serif); font-weight:800; font-size:clamp(1.6rem,2.6vw,2.15rem); line-height:1.18; margin-bottom:16px; }
+  .brand-heading span{ background:linear-gradient(120deg,var(--gold-light),var(--gold) 60%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .brand-copy{ font-size:0.94rem; color:var(--text-dim); line-height:1.65; margin-bottom:36px; }
+
+  .feat-list{ display:flex; flex-direction:column; gap:12px; }
+  .feat-chip{
+    display:flex; align-items:center; gap:13px; background:rgba(255,255,255,0.03);
+    border:1px solid var(--border-soft); border-radius:var(--r-md); padding:14px 16px;
+    transition:border-color .25s, background .25s, transform .25s;
+  }
+  .feat-chip:hover{ border-color:var(--border-gold); background:rgba(255,255,255,0.05); transform:translateX(3px); }
+  .feat-chip .chip-icn{
+    width:36px; height:36px; border-radius:10px; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+    background:rgba(124,92,252,0.14); border:1px solid rgba(124,92,252,0.25);
+  }
+  .feat-chip .chip-icn .icon{ width:17px; height:17px; color:var(--purple); }
+  .feat-chip span{ font-size:0.86rem; color:var(--text); font-weight:500; }
+
+  .brand-bottom{ position:relative; z-index:2; display:flex; align-items:center; gap:34px; }
+  .brand-stat b{ display:block; font-family:var(--serif); font-size:1.25rem; color:var(--gold-light); }
+  .brand-stat span{ font-size:0.68rem; color:var(--text-mute); letter-spacing:0.5px; text-transform:uppercase; }
+  .brand-stat-div{ width:1px; height:30px; background:var(--border-soft); }
+
+  /* =========================================================
+     FORM SIDE
+     ========================================================= */
+  .form-side{ position:relative; z-index:2; display:flex; align-items:center; justify-content:center; padding:clamp(32px,7vw,56px) clamp(20px,5vw,32px); }
+  .auth-card{ width:100%; max-width:400px; }
+  @media(max-width:400px){
+    .auth-title{ font-size:1.6rem; }
+    .form-footer{ flex-wrap:wrap; gap:10px; }
+    .social-row{ flex-wrap:wrap; }
+    .social-btn{ min-width:calc(33% - 8px); }
+  }
+
+  .card-logo{ display:none; align-items:center; justify-content:center; gap:9px; margin-bottom:30px; }
+  .card-logo .icon{ width:24px; height:24px; color:var(--gold); }
+  .card-logo span{ font-family:var(--serif); font-size:1.05rem; font-weight:700; }
+  @media(max-width:960px){ .card-logo{ display:flex; } }
+
+  .auth-eyebrow{ font-family:var(--serif); font-size:0.72rem; letter-spacing:2.2px; color:var(--text-mute); text-transform:uppercase; margin-bottom:8px; }
+  .auth-title{ font-family:var(--serif); font-size:clamp(1.5rem,4vw,2rem); font-weight:800; margin-bottom:10px; }
+  .auth-sub{ font-size:0.88rem; color:var(--text-mute); margin-bottom:32px; }
+
+  .form-group{ margin-bottom:17px; }
+  .form-label{ display:block; font-size:0.76rem; color:var(--text-dim); margin-bottom:8px; font-weight:500; }
+  .form-input-wrap{ position:relative; display:flex; align-items:center; }
+  .form-input-wrap > .icon{ position:absolute; left:15px; width:16px; height:16px; color:var(--text-mute); pointer-events:none; }
+  .form-input{
+    width:100%; background:var(--elevated); border:1px solid var(--border); color:var(--text);
+    padding:13px 15px 13px 43px; border-radius:var(--r-sm); font-size:0.9rem; font-family:var(--sans);
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .form-input:focus{ outline:none; border-color:var(--purple); box-shadow:0 0 0 3px rgba(124,92,252,0.14); }
+  .form-input::placeholder{ color:var(--text-mute); }
+  .toggle-eye{
+    position:absolute; right:14px; width:30px; height:30px; display:flex; align-items:center; justify-content:center;
+    color:var(--text-mute); cursor:pointer; background:none; border:none; border-radius:8px; transition:color .2s, background .2s;
+  }
+  .toggle-eye .icon{ width:16px; height:16px; }
+  .toggle-eye:hover{ color:var(--text-dim); background:rgba(255,255,255,0.04); }
+
+  .form-footer{ display:flex; align-items:center; justify-content:space-between; margin:2px 0 24px; font-size:0.8rem; }
+  .form-check{ display:flex; align-items:center; gap:8px; color:var(--text-dim); cursor:pointer; }
+  .form-check input{ accent-color:var(--purple); width:15px; height:15px; cursor:pointer; }
+  .form-link{ color:var(--purple); font-weight:500; transition:color .2s; }
+  .form-link:hover{ color:var(--gold-light); }
+
+  .btn-submit{
+    width:100%; display:flex; align-items:center; justify-content:center; gap:9px;
+    background:linear-gradient(135deg,var(--purple),var(--purple-deep)); color:#fff;
+    font-weight:600; font-size:0.92rem; letter-spacing:0.3px; font-family:inherit;
+    padding:14.5px; border:none; border-radius:var(--r-sm); cursor:pointer;
+    transition:transform .2s, box-shadow .2s; box-shadow:0 12px 28px -12px var(--purple-glow);
+  }
+  .btn-submit:hover{ transform:translateY(-1px); box-shadow:0 16px 32px -10px var(--purple-glow); }
+  .btn-submit .icon{ width:15px; height:15px; }
+  .btn-submit:disabled{ opacity:0.6; pointer-events:none; }
+
+  .auth-divider{ display:flex; align-items:center; gap:14px; margin:26px 0; font-size:0.72rem; letter-spacing:0.6px; color:var(--text-mute); }
+  .auth-divider::before, .auth-divider::after{ content:""; flex:1; height:1px; background:var(--border); }
+
+  .social-row{ display:flex; gap:11px; }
+  .social-btn{
+    flex:1; display:flex; align-items:center; justify-content:center; height:46px;
+    background:var(--elevated); border:1px solid var(--border); border-radius:var(--r-sm);
+    cursor:pointer; transition:border-color .2s, background .2s, transform .2s;
+  }
+  .social-btn:hover{ border-color:var(--border-gold); background:rgba(255,255,255,0.04); transform:translateY(-1px); }
+  .social-btn .icon{ width:18px; height:18px; }
+
+  .auth-switch{ text-align:center; margin-top:28px; font-size:0.86rem; color:var(--text-mute); }
+  .auth-switch a{ color:var(--gold-light); font-weight:600; }
+  .auth-switch a:hover{ text-decoration:underline; }
+</style>
+</head>
+<body>
+
+<svg style="display:none">
+  <defs>
+    <symbol id="i-hat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18c0-5 3-13 8-13s8 8 8 13"/><path d="M2.5 18.5h19"/><circle cx="12" cy="6.3" r="1"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 6.5 8 6 8-6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.2A10.6 10.6 0 0 1 22 12s-1 2-3 3.6M6.5 6.7C4 8.3 2 12 2 12s3.5 7 10 7c1.3 0 2.5-.2 3.6-.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/><path d="m14 6 6 6-6 6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="M12 17v4"/><path d="M3 12h4"/><path d="M17 12h4"/><path d="m6 6 2.5 2.5"/><path d="m15.5 15.5 2.5 2.5"/><path d="m18 6-2.5 2.5"/><path d="m8.5 15.5-2.5 2.5"/><circle cx="12" cy="12" r="2.2"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l1.5-2.5h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5a3 3 0 0 0 3 5"/><path d="M16 5h3a3 3 0 0 1-3 5"/><path d="M12 13v3"/><path d="M8.5 20h7"/><path d="M9.5 16.5h5l1 3.5h-7l1-3.5Z"/></symbol>
+    <symbol id="i-google" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.4-1.68 4.1-5.5 4.1-3.3 0-6-2.7-6-6.2s2.7-6.2 6-6.2c1.9 0 3.16.8 3.89 1.5l2.65-2.5C16.9 3.2 14.7 2.2 12 2.2 6.98 2.2 2.9 6.3 2.9 11.3s4.08 9.1 9.1 9.1c5.25 0 8.74-3.7 8.74-8.9 0-.6-.07-1.05-.15-1.5H12Z"/></symbol>
+    <symbol id="i-apple" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 3c.2 1.1-.3 2.2-1 3-.8.9-2 1.6-3.1 1.5-.2-1.1.4-2.3 1.1-3C13.3 3.6 14.5 3 15.5 3Z"/><path d="M18.8 17.4c-.5 1.1-.8 1.6-1.4 2.6-.9 1.4-2.2 3.1-3.7 3.1-1.4 0-1.8-.9-3.7-.9-1.9 0-2.4.9-3.7.9-1.5 0-2.7-1.6-3.6-3-2.5-3.9-2.8-8.5-1.2-11 1.1-1.8 2.9-2.9 4.6-2.9 1.7 0 2.8 1 4.2 1 1.4 0 2.2-1 4.2-1 1.5 0 3.1.8 4.2 2.2-3.7 2-3.1 7.3.1 9Z"/></symbol>
+    <symbol id="i-facebook" viewBox="0 0 24 24"><path fill="#1877F2" d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5 3.66 9.16 8.44 9.94v-7.03H7.9v-2.9h2.54V9.85c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.87h2.78l-.44 2.9h-2.34V22c4.78-.78 8.44-4.94 8.44-9.94Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="split">
+
+  <!-- Brand side -->
+  <div class="brand-side">
+    <div class="mesh"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+    <div class="dot-grid"></div>
+    <div class="brand-fade"></div>
+
+    <div class="brand-top">
+      <svg class="icon" viewBox="0 0 24 24"><use href="#i-hat"/></svg>
+      <span class="brand-wordmark">Nutri<span class="gold">Wizard</span></span>
+    </div>
+
+    <div class="brand-mid">
+      <div class="brand-eyebrow">
+        <svg class="icon" viewBox="0 0 24 24"><use href="#i-spark"/></svg>
+        AI Nutrition Tracker
+      </div>
+      <h1 class="brand-heading">Fuel your magic.<br/><span>Transform your life.</span></h1>
+      <p class="brand-copy">Sign in to pick up right where you left off — your meals, progress, and House Points are all waiting.</p>
+
+      <div class="feat-list">
+        <div class="feat-chip">
+          <div class="chip-icn"><svg class="icon" viewBox="0 0 24 24"><use href="#i-camera"/></svg></div>
+          <span>AI Food Recognition</span>
+        </div>
+        <div class="feat-chip">
+          <div class="chip-icn"><svg class="icon" viewBox="0 0 24 24"><use href="#i-chart"/></svg></div>
+          <span>Track &amp; Analyze Progress</span>
+        </div>
+        <div class="feat-chip">
+          <div class="chip-icn"><svg class="icon" viewBox="0 0 24 24"><use href="#i-trophy"/></svg></div>
+          <span>Earn House Points</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form side -->
+  <div class="form-side">
+    <div class="auth-card">
+      <div class="card-logo">
+        <svg class="icon" viewBox="0 0 24 24"><use href="#i-hat"/></svg>
+        <span>Nutri<span class="gold">Wizard</span></span>
+      </div>
+
+      <div class="auth-eyebrow">Welcome back</div>
+      <h1 class="auth-title">Sign in to your account</h1>
+      <p class="auth-sub">Enter your details to continue your journey.</p>
+
+      <form id="loginForm" onsubmit="return false;">
+        <div class="form-alert" id="formAlert" style="display:none;background:rgba(255,90,90,0.1);border:1px solid rgba(255,90,90,0.3);color:#ffb3b3;border-radius:10px;padding:11px 14px;font-size:0.8rem;margin-bottom:16px;"></div>
+
+        <div class="form-group">
+          <label class="form-label">Email or username</label>
+          <div class="form-input-wrap">
+            <svg class="icon" viewBox="0 0 24 24"><use href="#i-mail"/></svg>
+            <input type="text" class="form-input" id="identifier" placeholder="wizard@hogwarts.edu" required/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="form-input-wrap">
+            <svg class="icon" viewBox="0 0 24 24"><use href="#i-lock"/></svg>
+            <input type="password" class="form-input" id="pw" placeholder="Enter your password" required/>
+            <button type="button" class="toggle-eye" onclick="togglePw()" aria-label="Toggle password visibility">
+              <svg class="icon" id="eyeIcon" viewBox="0 0 24 24"><use href="#i-eye"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <label class="form-check"><input type="checkbox" id="rememberMe"/> Remember me</label>
+          <a href="#" class="form-link">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">
+          Sign In
+          <svg class="icon" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
+        </button>
+      </form>
+
+      <div class="auth-divider">OR CONTINUE WITH</div>
+
+      <div class="social-row">
+        <button class="social-btn" id="googleBtn" aria-label="Continue with Google"><svg class="icon" viewBox="0 0 24 24"><use href="#i-google"/></svg></button>
+        <button class="social-btn" aria-label="Continue with Apple"><svg class="icon" viewBox="0 0 24 24"><use href="#i-apple"/></svg></button>
+        <button class="social-btn" aria-label="Continue with Facebook"><svg class="icon" viewBox="0 0 24 24"><use href="#i-facebook"/></svg></button>
+      </div>
+      <div id="hiddenGoogleBtn" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;"></div>
+
+      <p class="auth-switch">New to NutriWizard? <a href="/signup">Create your account →</a></p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function togglePw(){
+    const pw = document.getElementById('pw');
+    const icon = document.getElementById('eyeIcon');
+    if(pw.type === 'password'){ pw.type = 'text'; icon.innerHTML = '<use href="#i-eye-off"/>'; }
+    else{ pw.type = 'password'; icon.innerHTML = '<use href="#i-eye"/>'; }
+  }
+
+  function showFormAlert(msg) {
+    const el = document.getElementById('formAlert');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', async () => {
+    document.getElementById('formAlert').style.display = 'none';
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          identifier: document.getElementById('identifier').value,
+          password: document.getElementById('pw').value,
+          remember: document.getElementById('rememberMe').checked,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showFormAlert(data.error || 'Something went wrong. Please try again.');
+        btn.disabled = false;
+        return;
+      }
+      window.location.href = '/dashboard';
+    } catch (err) {
+      showFormAlert('Network error — please try again.');
+      btn.disabled = false;
+    }
+  });
+
+  // ── Sign in with Google ──
+  const GOOGLE_CLIENT_ID = {{ (google_client_id or '') | tojson }};
+
+  function handleGoogleCredential(response) {
+    fetch('/api/auth/google', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: response.credential }),
+    })
+      .then(r => r.json().then(data => ({ ok: r.ok, data })))
+      .then(({ ok, data }) => {
+        if (!ok) { showFormAlert(data.error || 'Google sign-in failed.'); return; }
+        window.location.href = data.new_account
+          ? `/dashboard?welcome=1&house=${encodeURIComponent(data.house)}`
+          : '/dashboard';
+      })
+      .catch(() => showFormAlert('Network error — please try again.'));
+  }
+
+  window.addEventListener('load', () => {
+    if (!GOOGLE_CLIENT_ID || !window.google) return;
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential });
+    google.accounts.id.renderButton(document.getElementById('hiddenGoogleBtn'), { type: 'standard' });
+  });
+
+  document.getElementById('googleBtn').addEventListener('click', () => {
+    if (!GOOGLE_CLIENT_ID) {
+      showFormAlert('Google sign-in isn\'t set up on this server yet.');
+      return;
+    }
+    const realBtn = document.querySelector('#hiddenGoogleBtn div[role="button"]');
+    if (realBtn) realBtn.click();
+    else showFormAlert('Google sign-in is still loading — try again in a moment.');
+  });
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</body>
+</html>

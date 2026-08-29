@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}AI Coach{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">AI Coach</h1>
+    <p class="page-sub">Personalized recommendations based on today's meals.</p>
+  </div>
+</div>
+
+<div class="dash-grid-2col">
+  <div class="card" style="text-align:center;border-color:rgba(124,92,252,0.35);background:linear-gradient(160deg,rgba(124,92,252,0.08),var(--bg-card))">
+    <div class="ai-orb" style="width:80px;height:80px;"><div class="ai-orb-shimmer"></div></div>
+    <div style="font-family:var(--font-display);font-size:0.95rem;margin-bottom:14px;">✦ NutriWizard AI</div>
+    <div class="coach-bubble" id="coachBubble">Reading today's meals…</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span class="card-title">Today's Recommendations</span></div>
+    <ul class="coach-rec-list" id="recList">
+      <li>Loading recommendations…</li>
+    </ul>
+    <button class="btn btn-gold" id="askBtn" style="width:100%;margin-top:16px;">Ask AI Coach</button>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function loadCoach() {
+    document.getElementById('coachBubble').textContent = 'Thinking…';
+    fetch('/api/coach').then(r => r.json()).then(d => {
+      document.getElementById('coachBubble').textContent = d.coach;
+      // Derive simple recommendation bullets from the coach text
+      const recs = d.coach.split(/\. |and /i).map(s => s.trim()).filter(s => s.length > 6 && !/great|doing/i.test(s));
+      const list = document.getElementById('recList');
+      list.innerHTML = recs.length
+        ? recs.map(r => `<li>${r.charAt(0).toUpperCase() + r.slice(1).replace(/\.$/, '')}</li>`).join('')
+        : '<li>Keep up the balanced eating pattern you\'re on</li>';
+    });
+  }
+  loadCoach();
+  document.getElementById('askBtn').addEventListener('click', loadCoach);
+</script>
+{% endblock %}

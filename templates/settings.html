@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Settings</h1>
+    <p class="page-sub">Customize NutriWizard to your preferences.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="settings-row">
+    <div>
+      <div class="settings-row-label">Appearance</div>
+      <div class="settings-row-sub">Choose your preferred theme</div>
+    </div>
+    <select class="settings-select" id="themeSelect">
+      <option value="dark" {{ 'selected' if state.settings.theme == 'dark' }}>Dark</option>
+      <option value="light" {{ 'selected' if state.settings.theme == 'light' }}>Light</option>
+    </select>
+  </div>
+
+  <div class="settings-row">
+    <div>
+      <div class="settings-row-label">Language</div>
+      <div class="settings-row-sub">App display language</div>
+    </div>
+    <select class="settings-select" id="languageSelect">
+      {% for lang in ['English', 'Hindi', 'Bengali', 'Spanish', 'French'] %}
+      <option value="{{ lang }}" {{ 'selected' if state.settings.language == lang }}>{{ lang }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="settings-row">
+    <div>
+      <div class="settings-row-label">Units</div>
+      <div class="settings-row-sub">Metric (kg/cm) or Imperial (lb/in)</div>
+    </div>
+    <select class="settings-select" id="unitsSelect">
+      <option value="metric" {{ 'selected' if state.settings.units == 'metric' }}>Metric</option>
+      <option value="imperial" {{ 'selected' if state.settings.units == 'imperial' }}>Imperial</option>
+    </select>
+  </div>
+
+  <div class="settings-row">
+    <div>
+      <div class="settings-row-label">Notifications</div>
+      <div class="settings-row-sub">Meal reminders and mission alerts</div>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="notifToggle" {{ 'checked' if state.settings.notifications }}>
+      <span class="toggle-track"></span>
+    </label>
+  </div>
+
+  <div class="settings-row">
+    <div>
+      <div class="settings-row-label">Privacy</div>
+      <div class="settings-row-sub">Who can see your profile and stats</div>
+    </div>
+    <select class="settings-select" id="privacySelect">
+      <option value="private" {{ 'selected' if state.settings.privacy == 'private' }}>Private</option>
+      <option value="friends" {{ 'selected' if state.settings.privacy == 'friends' }}>Friends Only</option>
+      <option value="public" {{ 'selected' if state.settings.privacy == 'public' }}>Public</option>
+    </select>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function saveSettings(partial) {
+    fetch('/api/settings', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(partial)
+    }).then(() => showToast('Settings saved'));
+  }
+  document.getElementById('themeSelect').addEventListener('change', e => {
+    const isLight = e.target.value === 'light';
+    document.body.classList.toggle('theme-light', isLight);
+    const icon = document.getElementById('themeToggleIcon');
+    if (icon) icon.querySelector('use').setAttribute('href', isLight ? '#i-sun' : '#i-moon');
+    saveSettings({ theme: e.target.value });
+  });
+  document.getElementById('languageSelect').addEventListener('change', e => saveSettings({ language: e.target.value }));
+  document.getElementById('unitsSelect').addEventListener('change', e => saveSettings({ units: e.target.value }));
+  document.getElementById('privacySelect').addEventListener('change', e => saveSettings({ privacy: e.target.value }));
+  document.getElementById('notifToggle').addEventListener('change', e => saveSettings({ notifications: e.target.checked }));
+</script>
+{% endblock %}

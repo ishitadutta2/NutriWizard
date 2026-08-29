@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Calendar{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Calendar</h1>
+    <p class="page-sub">Browse your daily meal history.</p>
+  </div>
+</div>
+
+<div class="dash-grid-2col">
+  <div class="card">
+    <div class="card-hd"><span class="card-title" id="monthLabel">This Month</span></div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span class="card-title" id="dayLabel">Today</span></div>
+    <div id="dayMeals">
+      <p style="color:var(--text-muted);font-size:0.85rem;">Select a day to see its meals.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const now = new Date();
+  const year = now.getFullYear(), month = now.getMonth();
+  document.getElementById('monthLabel').textContent =
+    now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+
+  const grid = document.getElementById('calGrid');
+  ['MON','TUE','WED','THU','FRI','SAT','SUN'].forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'cal-dow'; el.textContent = d;
+    grid.appendChild(el);
+  });
+
+  const firstDay = new Date(year, month, 1);
+  let startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  for (let i = 0; i < startOffset; i++) {
+    const el = document.createElement('div');
+    el.className = 'cal-day empty';
+    grid.appendChild(el);
+  }
+
+  let events = [];
+  const eventsLoaded = fetch('/api/calendar').then(r => r.json()).then(d => { events = d; });
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const el = document.createElement('div');
+    el.className = 'cal-day';
+    el.textContent = day;
+    if (day === now.getDate()) el.classList.add('today');
+    el.addEventListener('click', () => selectDay(day, el));
+    grid.appendChild(el);
+  }
+
+  function isoDate(y, m, d) {
+    return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+
+  function selectDay(day, el) {
+    document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('dayLabel').textContent =
+      new Date(year, month, day).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+
+    const wrap = document.getElementById('dayMeals');
+    const target = isoDate(year, month, day);
+    // Each event's start is "YYYY-MM-DDTHH:MM:00" — match on the date part
+    // so we only show meals actually logged on the clicked day.
+    const dayEvents = events.filter(e => e.start.slice(0, 10) === target);
+
+    if (dayEvents.length) {
+      wrap.innerHTML = dayEvents.map(e => {
+        const time = e.start.slice(11, 16);
+        return `<div class="meal-item">
+          <div class="meal-thumb"><svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;color:var(--purple)"><use href="#i-book"/></svg></div>
+          <div class="meal-info"><div class="meal-name">${time} · ${e.title}</div></div>
+        </div>`;
+      }).join('');
+    } else {
+      wrap.innerHTML = '<p style="color:var(--text-muted);font-size:0.85rem;">No meal history stored for this day yet.</p>';
+    }
+  }
+
+  // Auto-select today once its events have loaded
+  eventsLoaded.then(() => {
+    const todayEl = document.querySelector('.cal-day.today');
+    if (todayEl) selectDay(now.getDate(), todayEl);
+  });
+</script>
+{% endblock %}

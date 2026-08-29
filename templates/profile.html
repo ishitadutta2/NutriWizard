@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Profile</h1>
+    <p class="page-sub">Your real stats and account details.</p>
+  </div>
+</div>
+
+<div class="dash-grid-2col">
+  <div class="card" style="text-align:center;">
+    <div class="profile-avatar">{{ state.profile.name[0] if state.profile.name else 'W' }}</div>
+    <h2 style="font-family:var(--font-display);font-size:1.2rem;">{{ state.profile.name }}</h2>
+    <p style="color:var(--text-secondary);font-size:0.85rem;margin-top:2px;">@{{ state.profile.username }}</p>
+    <p style="color:var(--text-muted);font-size:0.78rem;margin-top:2px;">{{ state.profile.email }}</p>
+    <p style="color:var(--gold);font-size:0.82rem;margin-top:8px;">{{ state.profile.goal or 'No goal set' }}</p>
+
+    <div class="profile-stat-grid">
+      <div class="profile-stat"><div class="profile-stat-val">{{ state.profile.age or '–' }}</div><div class="profile-stat-lbl">AGE</div></div>
+      <div class="profile-stat"><div class="profile-stat-val">{{ (state.profile.weight ~ ' kg') if state.profile.weight else '–' }}</div><div class="profile-stat-lbl">WEIGHT</div></div>
+      <div class="profile-stat"><div class="profile-stat-val">{{ (state.profile.height ~ ' cm') if state.profile.height else '–' }}</div><div class="profile-stat-lbl">HEIGHT</div></div>
+      <div class="profile-stat"><div class="profile-stat-val">{{ bmi or '–' }}</div><div class="profile-stat-lbl">BMI</div></div>
+    </div>
+
+    <div class="profile-stat-grid">
+      <div class="profile-stat"><div class="profile-stat-val">{{ state.profile.house or '–' }}</div><div class="profile-stat-lbl">HOUSE</div></div>
+      <div class="profile-stat"><div class="profile-stat-val">{{ state.profile.level }}</div><div class="profile-stat-lbl">LEVEL</div></div>
+      <div class="profile-stat"><div class="profile-stat-val">{{ "{:,}".format(state.house.points) }}</div><div class="profile-stat-lbl">HOUSE POINTS</div></div>
+      <div class="profile-stat"><div class="profile-stat-val">{{ state.calorie_goal }}</div><div class="profile-stat-lbl">CALORIE GOAL</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span class="card-title">Edit Profile</span></div>
+    <form id="profileForm">
+      <div class="form-group">
+        <label class="form-label">Name</label>
+        <input class="form-input" style="padding-left:16px;" type="text" name="name" value="{{ state.profile.name }}">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Age</label>
+          <input class="form-input" style="padding-left:16px;" type="number" name="age" placeholder="Years" min="10" max="100" value="{{ state.profile.age or '' }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Gender</label>
+          <select class="form-input" style="padding-left:16px;" name="gender">
+            <option value="" disabled {{ 'selected' if not state.profile.gender }}>Select</option>
+            <option value="female" {{ 'selected' if state.profile.gender == 'female' }}>Female</option>
+            <option value="male" {{ 'selected' if state.profile.gender == 'male' }}>Male</option>
+            <option value="other" {{ 'selected' if state.profile.gender == 'other' }}>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Weight (kg)</label>
+          <input class="form-input" style="padding-left:16px;" type="number" step="0.1" name="weight" placeholder="e.g. 68" min="20" max="300" value="{{ state.profile.weight or '' }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Height (cm)</label>
+          <input class="form-input" style="padding-left:16px;" type="number" name="height" placeholder="e.g. 170" min="100" max="250" value="{{ state.profile.height or '' }}">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Goal</label>
+          <select class="form-input" style="padding-left:16px;" name="goal">
+            <option value="" disabled {{ 'selected' if not state.profile.goal }}>Select</option>
+            <option value="Maintain Weight" {{ 'selected' if state.profile.goal == 'Maintain Weight' }}>Maintain Weight</option>
+            <option value="Lose Weight" {{ 'selected' if state.profile.goal == 'Lose Weight' }}>Lose Weight</option>
+            <option value="Build Muscle" {{ 'selected' if state.profile.goal == 'Build Muscle' }}>Build Muscle</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Activity level</label>
+          <select class="form-input" style="padding-left:16px;" name="activity">
+            <option value="sedentary" {{ 'selected' if state.profile.activity == 'sedentary' }}>Sedentary</option>
+            <option value="light" {{ 'selected' if state.profile.activity == 'light' or not state.profile.activity }}>Lightly active</option>
+            <option value="moderate" {{ 'selected' if state.profile.activity == 'moderate' }}>Moderately active</option>
+            <option value="active" {{ 'selected' if state.profile.activity == 'active' }}>Very active</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">House</label>
+          <select class="form-input" style="padding-left:16px;" name="house">
+            {% for h in ['Gryffindor', 'Ravenclaw', 'Hufflepuff', 'Slytherin'] %}
+            <option value="{{ h }}" {{ 'selected' if state.profile.house == h }}>{{ h }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Daily water goal (glasses)</label>
+          <input class="form-input" style="padding-left:16px;" type="number" min="1" max="20" name="water_goal" value="{{ state.water.goal }}">
+        </div>
+      </div>
+      <p style="font-size:0.72rem;color:var(--text-muted);margin:-6px 0 14px;">Your calorie goal recalculates automatically from these numbers.</p>
+      <button type="submit" class="btn btn-gold" style="width:100%;">Save Changes</button>
+      <p id="saveMsg" style="font-size:0.78rem;color:var(--green);margin-top:10px;text-align:center;display:none;">Saved ✓</p>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('profileForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const body = Object.fromEntries(fd.entries());
+    body.age = parseInt(body.age, 10);
+    body.weight = parseFloat(body.weight);
+    body.height = parseInt(body.height, 10);
+    body.water_goal = parseInt(body.water_goal, 10);
+    fetch('/api/profile', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    }).then(r => r.json()).then(() => {
+      document.getElementById('saveMsg').style.display = 'block';
+      setTimeout(() => location.reload(), 600);
+    });
+  });
+</script>
+{% endblock %}

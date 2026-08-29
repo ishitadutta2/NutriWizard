@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Achievements{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Achievements</h1>
+    <p class="page-sub">Badges you've earned — and ones still waiting.</p>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:18px;">
+  <div class="card-hd"><span class="card-title">Unlocked</span></div>
+  <div class="badge-grid">
+    {% for a in state.achievements %}
+    <div class="badge-card">
+      <div class="badge-icon">{{ a.icon }}</div>
+      <div class="badge-name">{{ a.name }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-hd"><span class="card-title">Locked</span></div>
+  <div class="badge-grid">
+    {% for a in state.achievements_locked %}
+    <div class="badge-card locked">
+      <div class="badge-icon">{{ a.icon }}</div>
+      <div class="badge-name">{{ a.name }}</div>
+      <div class="badge-bar"><div class="badge-bar-fill" style="width:{{ ((a.progress / a.goal) * 100) | round | int if a.goal else 0 }}%"></div></div>
+      <div class="badge-bar-lbl">{{ a.progress }} / {{ a.goal }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

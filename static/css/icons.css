@@ -1,0 +1,17 @@
+/* =====================================================
+   NutriWizard – SVG Icon System (icons.css)
+   All visual elements use SVG / CSS — zero emojis
+   ===================================================== */
+
+/* Wizard Hat SVG used as background-image on .icon-hat */
+.icon-hat {
+  display: inline-block;
+  width: 32px; height: 32px;
+  background: none;
+}
+
+/* Generic icon sizing */
+.svg-icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+.svg-icon path, .svg-icon circle, .svg-icon rect, .svg-icon line, .svg-icon polyline, .svg-icon polygon {
+  vector-effect: non-scaling-stroke;
+}

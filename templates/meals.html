@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Food & Meals{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Food &amp; Meals</h1>
+    <p class="page-sub">Everything you've eaten today, at a glance.</p>
+  </div>
+  <a href="{{ url_for('vision_page') }}" class="btn btn-gold">
+    <svg class="icon" viewBox="0 0 24 24" style="width:15px;height:15px"><use href="#i-plus"/></svg>
+    Add Meal
+  </a>
+</div>
+
+<div class="macro-strip">
+  <div class="stat-card">
+    <div class="sc-label">Calories</div>
+    <div><span class="sc-value">{{ "{:,}".format(state.calories_today) }}</span><span class="sc-unit">kcal</span></div>
+  </div>
+  <div class="stat-card">
+    <div class="sc-label">Protein</div>
+    <div><span class="sc-value">{{ state.protein_today }}</span><span class="sc-unit">g{{ ' of ' ~ state.protein_target ~ 'g' if state.protein_target }}</span></div>
+  </div>
+  <div class="stat-card">
+    <div class="sc-label">Carbs</div>
+    <div><span class="sc-value">{{ state.carbs_today }}</span><span class="sc-unit">g today</span></div>
+  </div>
+  <div class="stat-card">
+    <div class="sc-label">Fat</div>
+    <div><span class="sc-value">{{ state.fat_today }}</span><span class="sc-unit">g today</span></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-hd">
+    <span class="card-title">Meal Timeline</span>
+    <span style="font-size:0.75rem;color:var(--text-muted);">{{ state.meals|length }} entries today</span>
+  </div>
+  <div id="mealTimeline">
+    {% for m in state.meals %}
+    <div class="meal-item">
+      <div class="meal-thumb"><svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;color:var(--purple)"><use href="#i-book"/></svg></div>
+      <div class="meal-info">
+        <div class="meal-type">{{ m.time }} · {{ m.type }}</div>
+        <div class="meal-name">{{ m.name }}</div>
+      </div>
+      <div class="meal-kcal">{{ m.kcal }} kcal</div>
+    </div>
+    {% else %}
+    <p style="color:var(--text-muted);font-size:0.85rem;">No meals logged yet today.</p>
+    {% endfor %}
+  </div>
+  <a href="{{ url_for('vision_page') }}" class="btn-view">
+    <svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px;vertical-align:-2px;"><use href="#i-plus"/></svg>
+    Add Food
+  </a>
+</div>
+{% endblock %}

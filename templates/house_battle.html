@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}House Battle{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">House Battle</h1>
+    <p class="page-sub">Compete with your house for the House Cup.</p>
+  </div>
+</div>
+
+<div class="dash-grid-2col">
+  <div class="card house-card" style="text-align:center;">
+    <div class="card-title" style="margin-bottom:10px;">House Cup</div>
+    <div class="house-name" style="font-size:1.1rem;">{{ state.house.name }}</div>
+    <div class="house-pts-num">{{ "{:,}".format(state.house.points) }}</div>
+    <div class="house-bar"><div class="house-bar-fill" style="width:{{ ((state.house.points / state.house.next_reward) * 100) | round | int if state.house.next_reward else 100 }}%"></div></div>
+    <div class="house-next">Next Reward &nbsp; {{ "{:,}".format(state.house.next_reward) }} pts</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span class="card-title">House Ranking</span></div>
+    <div id="leaderboard">
+      <p style="color:var(--text-muted);font-size:0.85rem;">Loading standings…</p>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:18px;">
+  <div class="card-hd"><span class="card-title">Today's Contribution</span></div>
+  {% for c in state.house.contributions %}
+  <div class="leader-row">
+    <span class="leader-name">{{ c.label }}</span>
+    <span class="leader-pts">+{{ c.points }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  fetch('/api/leaderboard').then(r => r.json()).then(data => {
+    const wrap = document.getElementById('leaderboard');
+    wrap.innerHTML = data.map(h => `
+      <div class="leader-row ${h.house === '{{ state.house.name }}' ? 'me' : ''}">
+        <span class="leader-medal">${h.medal}</span>
+        <span class="leader-name">${h.house}</span>
+        <span class="leader-pts">${h.points.toLocaleString()}</span>
+      </div>
+    `).join('');
+  });
+</script>
+{% endblock %}

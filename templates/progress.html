@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Progress{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Progress</h1>
+    <p class="page-sub">Your trends over the last 7 days.</p>
+  </div>
+</div>
+
+<div class="tabs" id="tabs">
+  <button class="tab-btn active" data-key="calories">Calories</button>
+  <button class="tab-btn" data-key="weight">Weight</button>
+  <button class="tab-btn" data-key="bmi">BMI</button>
+  <button class="tab-btn" data-key="protein">Protein</button>
+  <button class="tab-btn" data-key="water">Water</button>
+</div>
+
+<div class="card">
+  <div class="card-hd">
+    <span class="card-title" id="chartTitle">Calories</span>
+    <span style="font-size:0.75rem;color:var(--text-muted);" id="chartAvg"></span>
+  </div>
+  <div class="chart-area" style="height:260px;">
+    <svg class="chart-svg" id="progChart" viewBox="0 0 600 260" preserveAspectRatio="none"></svg>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const colors = { calories: '#7c5cfc', weight: '#3dd68c', bmi: '#60c5f7', protein: '#f0d060', water: '#60c5f7' };
+  const units = { calories: 'kcal', weight: 'kg', bmi: '', protein: 'g', water: 'glasses' };
+
+  let history = null;
+  fetch('/api/history').then(r => r.json()).then(h => { history = h; render('calories'); });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render(btn.dataset.key);
+    });
+  });
+
+  function render(key) {
+    if (!history) return;
+    document.getElementById('chartTitle').textContent = key.charAt(0).toUpperCase() + key.slice(1);
+    const vals = history[key];
+    const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+    document.getElementById('chartAvg').textContent = 'Avg: ' + avg + ' ' + units[key];
+
+    const svg = document.getElementById('progChart');
+    const w = 600, hgt = 260, padTop = 20, padBottom = 24;
+    const max = Math.max(...vals) * 1.08;
+    const min = Math.min(...vals) * 0.92;
+    const stepX = (w - 30) / (vals.length - 1);
+    const y = v => hgt - padBottom - ((v - min) / (max - min || 1)) * (hgt - padTop - padBottom);
+    const pts = vals.map((v, i) => [i * stepX + 15, y(v)]);
+    const linePath = 'M ' + pts.map(p => p.join(',')).join(' L ');
+    const areaPath = linePath + ` L ${pts[pts.length-1][0]},${hgt} L ${pts[0][0]},${hgt} Z`;
+    const c = colors[key];
+
+    let svgHtml = `
+      <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${c}" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="${c}" stop-opacity="0"/>
+      </linearGradient></defs>
+      <path d="${areaPath}" fill="url(#pg)"/>
+      <path d="${linePath}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    `;
+    pts.forEach((p, i) => {
+      svgHtml += `<circle cx="${p[0]}" cy="${p[1]}" r="${i === pts.length-1 ? 5 : 3.5}" fill="${c}"/>`;
+      svgHtml += `<text x="${p[0]}" y="${p[1]-10}" fill="var(--text-primary)" font-size="10" font-family="Inter" text-anchor="middle">${vals[i]}</text>`;
+    });
+    history.labels.forEach((lbl, i) => {
+      svgHtml += `<text x="${pts[i][0]}" y="${hgt-4}" fill="var(--text-muted)" font-size="9" font-family="Inter" text-anchor="middle">${lbl.split(' ')[0]}</text>`;
+    });
+    svg.innerHTML = svgHtml;
+  }
+</script>
+{% endblock %}

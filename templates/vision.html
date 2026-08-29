@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Vision Spell{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Vision Spell</h1>
+    <p class="page-sub">Analyze your food with AI — snap or upload a photo.</p>
+  </div>
+</div>
+
+<div class="dash-grid-2col">
+  <div class="card">
+    <div class="card-hd"><span class="card-title">Upload Photo</span></div>
+    <div class="vision-drop" id="dropZone">
+      <div class="vision-drop-icon"><svg class="icon" viewBox="0 0 24 24" style="width:22px;height:22px;color:var(--gold)"><use href="#i-camera"/></svg></div>
+      <div class="vision-drop-text">Drop a food image here, or choose one from your device</div>
+      <button class="vision-drop-btn" type="button" id="chooseBtn">Choose Image</button>
+      <input type="file" id="fileInput" accept="image/*" style="display:none;">
+    </div>
+    <img id="preview" style="display:none;width:100%;border-radius:var(--radius-md);margin-top:14px;max-height:220px;object-fit:cover;">
+  </div>
+
+  <div class="result-slot">
+    <div class="card" id="resultCard" style="display:none;">
+      <div class="card-hd"><span class="card-title">Food Detected</span></div>
+      <h2 style="text-align:center;font-family:var(--font-display);font-size:1.5rem;color:var(--gold);margin-bottom:10px;" id="foodName">–</h2>
+      <div style="font-size:0.78rem;color:var(--text-muted);">Confidence</div>
+      <div class="confidence-bar"><div class="confidence-fill" id="confFill" style="width:0%"></div></div>
+      <div style="font-size:0.75rem;color:var(--text-secondary);text-align:right;" id="confPct"></div>
+
+      <div style="margin-top:16px;">
+        <div class="vision-result-row"><span>Calories</span><b id="rKcal">–</b></div>
+        <div class="vision-result-row"><span>Protein</span><b id="rProtein">–</b></div>
+        <div class="vision-result-row"><span>Carbs</span><b id="rCarbs">–</b></div>
+        <div class="vision-result-row"><span>Fat</span><b id="rFat">–</b></div>
+      </div>
+      <button class="btn btn-gold" id="addBtn" style="width:100%;margin-top:16px;">Add to Today's Meals</button>
+    </div>
+
+    <div class="card" id="emptyResultCard">
+      <div style="text-align:center;color:var(--text-muted);font-size:0.85rem;padding:30px 10px;">
+        Upload a photo to see the AI analysis here.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
+  const chooseBtn = document.getElementById('chooseBtn');
+  const preview = document.getElementById('preview');
+  const resultCard = document.getElementById('resultCard');
+  const emptyResultCard = document.getElementById('emptyResultCard');
+
+  chooseBtn.addEventListener('click', () => fileInput.click());
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.style.borderColor = 'var(--gold)'; });
+  dropZone.addEventListener('dragleave', () => { dropZone.style.borderColor = ''; });
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.style.borderColor = '';
+    if (e.dataTransfer.files.length) analyzeFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length) analyzeFile(fileInput.files[0]);
+  });
+
+  function analyzeFile(file) {
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = 'block';
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    fetch('/analyze-food', { method: 'POST', body: formData })
+      .then(r => r.json())
+      .then(d => {
+        if (d.error) { showToast(d.error); return; }
+        emptyResultCard.style.display = 'none';
+        resultCard.style.display = 'block';
+        document.getElementById('foodName').textContent = d.food;
+        document.getElementById('confFill').style.width = d.confidence + '%';
+        document.getElementById('confPct').textContent = d.confidence + '%';
+        document.getElementById('rKcal').textContent = d.calories + ' kcal';
+        document.getElementById('rProtein').textContent = d.protein + ' g';
+        document.getElementById('rCarbs').textContent = d.carbs + ' g';
+        document.getElementById('rFat').textContent = d.fat + ' g';
+        showToast(d.food + ' added to today\'s meals — ' + d.calories + ' kcal');
+      })
+      .catch(() => showToast('Could not analyze this image.'));
+  }
+
+  document.getElementById('addBtn').addEventListener('click', () => {
+    showToast('Already added to your meal log ✨');
+  });
+</script>
+{% endblock %}

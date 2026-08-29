@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NutriWizard – Fuel Your Magic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --void:#08060f; --deep:#0c0a18; --card:#13112180; --card-solid:#141226;
+    --elevated:#1b1830; --border:rgba(150,120,255,0.14); --border-gold:rgba(212,175,55,0.35);
+    --purple:#7c5cfc; --purple-deep:#4a2fae; --purple-glow:rgba(124,92,252,0.35);
+    --gold:#d4af37; --gold-light:#f2d879; --gold-glow:rgba(212,175,55,0.35);
+    --text:#efe9ff; --text-dim:#a79cd1; --text-mute:#655f8a;
+    --green:#3dd68c;
+    --r-sm:10px; --r-md:16px; --r-lg:24px; --r-xl:32px;
+    --serif:'Cinzel',serif; --sans:'Inter',sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--void); color:var(--text); font-family:var(--sans);
+    overflow-x:hidden; position:relative; line-height:1.5;
+  }
+  a{color:inherit; text-decoration:none;}
+  ul{list-style:none;}
+  .gold{color:var(--gold);}
+  canvas#stars, canvas#embers{ position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+
+  /* ---------- Icon system ---------- */
+  .icon{ display:inline-block; vertical-align:middle; flex-shrink:0; }
+  .icon path,.icon circle,.icon rect,.icon line,.icon polyline{ vector-effect:non-scaling-stroke; }
+
+  /* ---------- Castle scene (hero backdrop) ---------- */
+  .scene{ position:absolute; left:0; right:0; bottom:0; height:62vh; min-height:420px; z-index:0; overflow:hidden; pointer-events:none; }
+  .scene svg{ position:absolute; bottom:0; width:100%; height:100%; }
+  .scene-sky{ position:absolute; inset:0; background:
+      radial-gradient(ellipse 60% 50% at 78% 18%, rgba(124,92,252,0.16) 0%, transparent 60%),
+      linear-gradient(180deg, transparent 0%, var(--void) 92%); }
+  .moon{ position:absolute; top:9%; right:13%; width:120px; height:120px; border-radius:50%;
+    background:radial-gradient(circle at 35% 32%, #fdf6da, var(--gold-light) 55%, var(--gold) 100%);
+    box-shadow:0 0 70px 18px rgba(242,216,121,0.35), 0 0 140px 50px rgba(124,92,252,0.12);
+    animation:moonPulse 6s ease-in-out infinite;
+  }
+  @keyframes moonPulse{ 0%,100%{ box-shadow:0 0 70px 18px rgba(242,216,121,0.32), 0 0 140px 50px rgba(124,92,252,0.10);} 50%{ box-shadow:0 0 84px 24px rgba(242,216,121,0.45), 0 0 160px 60px rgba(124,92,252,0.16);} }
+
+  /* ---------- Nav ---------- */
+  .nav{
+    position:relative; z-index:20; display:flex; align-items:center; justify-content:space-between;
+    padding:clamp(16px,3vw,22px) clamp(20px,5vw,48px); max-width:1400px; margin:0 auto; gap:12px;
+  }
+  .nav-brand{ display:flex; align-items:center; gap:10px; flex-shrink:0; }
+  .nav-brand .icon{ color:var(--gold); width:28px; height:28px; }
+  .brand-text{ font-family:var(--serif); font-size:clamp(1.05rem,2.4vw,1.28rem); font-weight:700; letter-spacing:0.5px; }
+  .nav-links{ display:flex; gap:clamp(18px,3vw,38px); font-size:0.86rem; letter-spacing:0.6px; color:var(--text-dim); text-transform:uppercase; }
+  .nav-links a{ transition:color .2s; white-space:nowrap; }
+  .nav-links a:hover{ color:var(--gold-light); }
+  .nav-actions{ display:flex; align-items:center; gap:clamp(10px,2vw,18px); flex-shrink:0; }
+  .btn-ghost{ font-size:0.82rem; color:var(--text-dim); padding:10px 4px; transition:color .2s; white-space:nowrap; }
+  .btn-ghost:hover{ color:var(--text); }
+  .btn-gold{
+    font-family:var(--serif); font-size:0.78rem; letter-spacing:1px; font-weight:600;
+    color:var(--gold-light); border:1px solid var(--border-gold); padding:11px 18px;
+    border-radius:999px; background:rgba(212,175,55,0.06); transition:all .25s; text-transform:uppercase; white-space:nowrap;
+  }
+  .btn-gold:hover{ background:rgba(212,175,55,0.16); box-shadow:0 0 24px var(--gold-glow); }
+
+  .menu-btn{
+    display:none; flex-direction:column; justify-content:center; gap:5px; width:38px; height:38px;
+    background:none; border:1px solid var(--border); border-radius:8px; cursor:pointer; flex-shrink:0;
+  }
+  .menu-btn span{ display:block; height:2px; width:16px; margin:0 auto; background:var(--text-dim); border-radius:2px; transition:transform .25s, opacity .25s; }
+  .menu-btn.open span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
+  .menu-btn.open span:nth-child(2){ opacity:0; }
+  .menu-btn.open span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+
+  .mobile-menu{
+    display:none; position:relative; z-index:19; max-width:1400px; margin:0 auto;
+    padding:0 24px; max-height:0; overflow:hidden; transition:max-height .3s ease, padding .3s ease;
+  }
+  .mobile-menu.open{ max-height:320px; padding:6px 24px 20px; }
+  .mobile-menu a{
+    display:block; padding:12px 4px; font-size:0.88rem; color:var(--text-dim);
+    border-bottom:1px solid var(--border); text-transform:uppercase; letter-spacing:0.5px;
+  }
+  .mobile-menu .mm-actions{ display:flex; gap:12px; margin-top:14px; }
+  .mobile-menu .mm-actions a{ flex:1; text-align:center; border:1px solid var(--border-gold); border-radius:999px; padding:11px; }
+
+  @media(max-width:900px){
+    .nav-links{ display:none; }
+    .menu-btn{ display:flex; }
+    .mobile-menu{ display:block; }
+  }
+  @media(max-width:520px){ .nav-actions .btn-ghost{ display:none; } }
+
+  /* ---------- Hero ---------- */
+  .hero{ position:relative; padding:clamp(30px,6vw,60px) clamp(20px,5vw,48px) 40px; max-width:1400px; margin:0 auto; z-index:2; }
+  .hero-grid{ position:relative; z-index:2; display:grid; grid-template-columns:1.15fr 0.85fr; gap:clamp(24px,4vw,40px); align-items:center; min-height:66vh; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:10px; font-family:var(--serif); font-size:clamp(0.62rem,1.6vw,0.72rem);
+    letter-spacing:2px; color:var(--gold-light); text-transform:uppercase; margin-bottom:22px; flex-wrap:wrap;
+  }
+  .eyebrow .icon{ width:13px; height:13px; flex-shrink:0; }
+  .hero-title{ font-family:var(--serif); font-weight:900; line-height:1.06; font-size:clamp(2.1rem,7vw,4.4rem); margin-bottom:20px; }
+  .hero-title span{ display:block; }
+  .hero-title .l1{ color:var(--text); }
+  .hero-title .l2{ color:var(--text); }
+  .hero-title .l3{
+    background:linear-gradient(120deg,var(--gold-light),var(--gold) 60%,#a9832a);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero-sub{ font-size:clamp(0.9rem,2vw,1.03rem); color:var(--text-dim); max-width:480px; margin-bottom:14px; }
+  .hero-tag{ font-family:var(--serif); font-size:0.85rem; letter-spacing:1.4px; color:var(--text-mute); text-transform:uppercase; margin-bottom:clamp(24px,4vw,34px); }
+  .hero-ctas{ display:flex; gap:16px; margin-bottom:clamp(30px,5vw,44px); flex-wrap:wrap; }
+  .btn-primary{
+    display:inline-flex; align-items:center; justify-content:center; gap:10px; font-family:var(--serif); font-weight:600;
+    font-size:0.85rem; letter-spacing:0.8px; text-transform:uppercase; color:#1a1200;
+    background:linear-gradient(135deg,var(--gold-light),var(--gold)); padding:16px 26px;
+    border-radius:999px; box-shadow:0 10px 30px -8px var(--gold-glow); transition:transform .2s, box-shadow .2s;
+  }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 36px -6px var(--gold-glow); }
+  .btn-secondary{
+    display:inline-flex; align-items:center; justify-content:center; gap:10px; font-family:var(--serif); font-weight:600;
+    font-size:0.85rem; letter-spacing:0.8px; text-transform:uppercase; color:var(--text);
+    border:1px solid var(--border); padding:16px 24px; border-radius:999px; transition:all .2s;
+  }
+  .btn-secondary:hover{ border-color:var(--border-gold); background:rgba(212,175,55,0.05); }
+  .btn-primary .icon, .btn-secondary .icon{ width:16px; height:16px; }
+  @media(max-width:460px){ .hero-ctas{ flex-direction:column; } .btn-primary, .btn-secondary{ width:100%; } }
+
+  .hero-stats{ display:flex; gap:clamp(18px,4vw,34px); flex-wrap:wrap; row-gap:14px; }
+  .stat-num{ font-family:var(--serif); font-size:clamp(1.2rem,3vw,1.5rem); font-weight:700; color:var(--gold-light); display:block; }
+  .stat-lbl{ font-size:0.7rem; color:var(--text-mute); text-transform:uppercase; letter-spacing:0.6px; white-space:nowrap; }
+
+  /* Hero preview card */
+  .preview-wrap{ position:relative; display:flex; justify-content:center; }
+  .preview-card{
+    position:relative; width:100%; max-width:360px; background:linear-gradient(160deg,#171430,#100e1f);
+    border:1px solid var(--border-gold); border-radius:var(--r-lg); padding:28px;
+    box-shadow:0 30px 80px -20px rgba(0,0,0,0.7), 0 0 60px -10px var(--purple-glow);
+    animation:floatCard 5s ease-in-out infinite;
+  }
+  @keyframes floatCard{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-12px);} }
+  .preview-corner{ position:absolute; top:14px; right:16px; display:flex; gap:5px; }
+  .preview-corner .icon{ width:9px; height:9px; color:var(--gold); opacity:0.7; }
+  .preview-head{ display:flex; align-items:center; gap:12px; margin-bottom:22px; }
+  .preview-ring{ position:relative; width:64px; height:64px; }
+  .preview-ring svg{ width:100%; height:100%; transform:rotate(-90deg); }
+  .preview-ring circle{ fill:none; stroke-width:6; }
+  .preview-ring .trk{ stroke:var(--elevated); }
+  .preview-ring .fill{ stroke:var(--gold); stroke-linecap:round; stroke-dasharray:163; stroke-dashoffset:46; }
+  .preview-ring-txt{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--serif); font-size:0.78rem; color:var(--gold-light); }
+  .preview-title{ font-family:var(--serif); font-size:0.95rem; }
+  .preview-sub{ font-size:0.72rem; color:var(--text-mute); }
+  .preview-rows{ display:flex; flex-direction:column; gap:12px; margin-bottom:22px; }
+  .preview-row{ display:flex; align-items:center; gap:10px; font-size:0.78rem; color:var(--text-dim); }
+  .preview-row .icon{ width:16px; height:16px; color:var(--purple); }
+  .preview-row b{ color:var(--text); margin-left:auto; font-weight:600; }
+  .preview-badges{ display:flex; gap:8px; }
+  .preview-badge{
+    flex:1; text-align:center; background:var(--elevated); border:1px solid var(--border);
+    border-radius:var(--r-sm); padding:10px 4px;
+  }
+  .preview-badge .icon{ width:18px; height:18px; color:var(--gold); margin-bottom:4px; }
+  .preview-badge span{ display:block; font-size:0.6rem; color:var(--text-mute); }
+
+  @media(max-width:980px){ .hero-grid{ grid-template-columns:1fr; } .preview-wrap{ margin-top:12px; } .hero{ text-align:left; } }
+  @media(max-width:980px){ .preview-card{ max-width:420px; } }
+
+  /* ---------- Quote strip ---------- */
+  .quote-strip{
+    position:relative; z-index:2; max-width:900px; margin:10px auto clamp(50px,8vw,90px); padding:0 24px;
+    text-align:center; display:flex; align-items:center; gap:16px; justify-content:center;
+    color:var(--text-mute); font-family:var(--serif); font-size:clamp(0.82rem,2vw,0.95rem); font-style:italic;
+  }
+  .quote-strip .icon{ width:16px; height:16px; color:var(--gold); flex-shrink:0; }
+  .quote-strip span.src{ display:block; font-size:0.68rem; font-style:normal; letter-spacing:1px; text-transform:uppercase; color:var(--text-mute); margin-top:6px; }
+  @media(max-width:600px){ .quote-strip{ flex-direction:column; gap:8px; } }
+
+  /* ---------- Mini feature strip (4 cards, matches reference) ---------- */
+  .mini-strip{
+    position:relative; z-index:2; max-width:1200px; margin:0 auto clamp(50px,8vw,100px); padding:0 24px;
+    display:grid; grid-template-columns:repeat(4,1fr); gap:20px;
+  }
+  .mini-card{ text-align:center; padding:28px 14px; }
+  .mini-badge{
+    width:58px; height:58px; margin:0 auto 16px; border-radius:50%;
+    background:radial-gradient(circle,rgba(124,92,252,0.22),rgba(124,92,252,0.04));
+    border:1px solid var(--border-gold); display:flex; align-items:center; justify-content:center;
+  }
+  .mini-badge .icon{ width:26px; height:26px; color:var(--gold-light); }
+  .mini-card h4{ font-family:var(--serif); font-size:0.85rem; letter-spacing:0.6px; margin-bottom:8px; text-transform:uppercase; }
+  .mini-card p{ font-size:0.78rem; color:var(--text-mute); line-height:1.5; }
+  @media(max-width:820px){ .mini-strip{ grid-template-columns:1fr 1fr; } }
+  @media(max-width:460px){ .mini-strip{ grid-template-columns:1fr; gap:14px; } .mini-card{ padding:20px 14px; } }
+
+  /* ---------- Sections (shared) ---------- */
+  .section{ position:relative; z-index:2; padding:clamp(50px,9vw,90px) clamp(20px,5vw,48px); max-width:1300px; margin:0 auto; }
+  .section-dark{ background:linear-gradient(180deg,transparent,rgba(20,17,38,0.55) 12%,rgba(20,17,38,0.55) 88%,transparent); }
+  .section-header{ display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:clamp(34px,6vw,56px); }
+  .section-rule{ height:1px; width:clamp(30px,6vw,70px); background:linear-gradient(90deg,transparent,var(--border),transparent); }
+  .section-rule.gold{ background:linear-gradient(90deg,transparent,var(--border-gold),transparent); }
+  .section-title{ font-family:var(--serif); font-size:clamp(0.72rem,2vw,0.92rem); letter-spacing:3px; color:var(--text-dim); text-transform:uppercase; text-align:center; }
+  .section-title.gold-title{ color:var(--gold-light); }
+
+  /* Features grid */
+  .features-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  .feature-card{
+    position:relative; background:var(--card-solid); border:1px solid var(--border);
+    border-radius:var(--r-lg); padding:32px 26px; transition:border-color .25s, transform .25s;
+  }
+  .feature-card:hover{ transform:translateY(-4px); border-color:var(--border-gold); }
+  .feature-card.featured{ border-color:var(--border-gold); background:linear-gradient(160deg,rgba(212,175,55,0.08),var(--card-solid)); }
+  .feature-badge{
+    position:absolute; top:18px; right:18px; font-size:0.6rem; letter-spacing:1px; color:#1a1200;
+    background:linear-gradient(135deg,var(--gold-light),var(--gold)); padding:3px 10px; border-radius:999px; font-weight:700;
+  }
+  .feature-icon-wrap{
+    width:50px; height:50px; border-radius:var(--r-md); background:var(--elevated);
+    display:flex; align-items:center; justify-content:center; margin-bottom:20px;
+  }
+  .feature-icon-wrap .icon{ width:24px; height:24px; color:var(--gold); }
+  .feature-card h3{ font-family:var(--serif); font-size:1.02rem; margin-bottom:10px; }
+  .feature-card p{ font-size:0.85rem; color:var(--text-mute); line-height:1.55; }
+  @media(max-width:900px){ .features-grid{ grid-template-columns:1fr 1fr; } }
+  @media(max-width:600px){ .features-grid{ grid-template-columns:1fr; } }
+
+  /* Vision steps */
+  .vision-steps{ display:flex; align-items:center; justify-content:center; gap:20px; flex-wrap:wrap; }
+  .vstep{ text-align:center; width:130px; }
+  .vstep-icon{
+    width:64px; height:64px; border-radius:50%; margin:0 auto 14px; position:relative;
+    background:var(--elevated); border:1px solid var(--border-gold); display:flex; align-items:center; justify-content:center;
+  }
+  .vstep-icon .icon{ width:26px; height:26px; color:var(--gold-light); }
+  .vstep-num{
+    position:absolute; top:-6px; right:-6px; width:22px; height:22px; border-radius:50%;
+    background:var(--purple); color:#fff; font-size:0.68rem; font-family:var(--serif); font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .vstep p{ font-size:0.78rem; color:var(--text-dim); }
+  .vstep-arrow{ color:var(--text-mute); }
+  .vstep-arrow .icon{ width:20px; height:20px; }
+  .vstep-result-box{
+    background:var(--card-solid); border:1px solid var(--border-gold); border-radius:var(--r-md);
+    padding:14px 10px; margin-bottom:14px;
+  }
+  .vstep-kcal{ font-family:var(--serif); color:var(--gold-light); font-size:1.05rem; margin-bottom:6px; }
+  .vstep-macros{ display:flex; justify-content:center; gap:8px; font-size:0.62rem; color:var(--text-mute); }
+  @media(max-width:760px){ .vision-steps{ flex-direction:column; } .vstep-arrow{ transform:rotate(90deg); } }
+  @media(max-width:420px){ .vstep{ width:100%; } }
+
+  /* Why grid */
+  .why-grid{ display:grid; grid-template-columns:1fr 1fr; gap:26px 40px; }
+  .why-item{ display:flex; gap:18px; }
+  .why-icon-wrap{
+    width:48px; height:48px; border-radius:var(--r-md); flex-shrink:0;
+    background:rgba(124,92,252,0.12); border:1px solid var(--border); display:flex; align-items:center; justify-content:center;
+  }
+  .why-icon-wrap .icon{ width:22px; height:22px; color:var(--purple); }
+  .why-item h3{ font-family:var(--serif); font-size:0.95rem; margin-bottom:6px; }
+  .why-item p{ font-size:0.82rem; color:var(--text-mute); line-height:1.5; }
+  @media(max-width:760px){ .why-grid{ grid-template-columns:1fr; } }
+
+  /* Available on */
+  .available-grid{ display:flex; justify-content:center; gap:24px; margin-bottom:36px; flex-wrap:wrap; }
+  .avail-card{
+    width:150px; text-align:center; padding:28px 10px; background:var(--card-solid);
+    border:1px solid var(--border); border-radius:var(--r-lg);
+  }
+  .avail-icon{ width:40px; height:40px; margin:0 auto 12px; color:var(--gold-light); }
+  .avail-card p{ font-size:0.78rem; letter-spacing:1px; text-transform:uppercase; color:var(--text-dim); }
+  .available-tagline{ text-align:center; font-family:var(--serif); letter-spacing:2px; font-size:0.85rem; color:var(--text-mute); text-transform:uppercase; }
+
+  /* Footer */
+  .footer{ position:relative; z-index:2; padding:clamp(36px,6vw,50px) clamp(20px,5vw,48px) 40px; text-align:center; border-top:1px solid var(--border); }
+  .footer-brand{ display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:14px; }
+  .footer-brand .icon{ width:22px; height:22px; color:var(--gold); }
+  .footer-copy{ font-size:0.76rem; color:var(--text-mute); margin-bottom:16px; padding:0 8px; }
+  .footer-links{ display:flex; justify-content:center; flex-wrap:wrap; gap:16px 26px; font-size:0.78rem; color:var(--text-dim); }
+  .footer-links a:hover{ color:var(--gold-light); }
+
+  /* Scroll reveal */
+  .reveal{ opacity:0; transform:translateY(22px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.show{ opacity:1; transform:translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- SVG icon sprite -->
+<svg style="display:none">
+  <defs>
+    <symbol id="i-hat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18c0-5 3-13 8-13s8 8 8 13"/><path d="M2.5 18.5h19"/><circle cx="12" cy="6.3" r="1"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.2L4.8 18a1.5 1.5 0 0 0 1.3 2.3h11.8a1.5 1.5 0 0 0 1.3-2.3L14 9.2V3"/><path d="M7.5 15h9"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17.5A1.5 1.5 0 0 1 18.5 21H6.5A2.5 2.5 0 0 1 4 18.5v-14Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l1.5-2.5h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="M12 17v4"/><path d="M3 12h4"/><path d="M17 12h4"/><path d="m6 6 2.5 2.5"/><path d="m15.5 15.5 2.5 2.5"/><path d="m18 6-2.5 2.5"/><path d="m8.5 15.5-2.5 2.5"/><circle cx="12" cy="12" r="2.2"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5a3 3 0 0 0 3 5"/><path d="M16 5h3a3 3 0 0 1-3 5"/><path d="M12 13v3"/><path d="M8.5 20h7"/><path d="M9.5 16.5h5l1 3.5h-7l1-3.5Z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8" fill="currentColor"/></symbol>
+    <symbol id="i-cauldron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18l-1.6 8.2a2 2 0 0 1-2 1.8H6.6a2 2 0 0 1-2-1.8L3 10Z"/><path d="M7 10a5 5 0 0 1 10 0"/><path d="M9.5 3.5 8 6M14.5 3.5 16 6M12 2.5v3"/></symbol>
+    <symbol id="i-crystal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="6.5"/><path d="M5 20h14"/><path d="M8.5 20 6 22"/><path d="M15.5 20 18 22"/><path d="M9 8.5c0-1.4 1.3-2.5 3-2.5"/></symbol>
+    <symbol id="i-owl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-4 0-6.5 3-6.5 7 0 5 3 8.5 6.5 8.5s6.5-3.5 6.5-8.5c0-4-2.5-7-6.5-7Z"/><circle cx="9" cy="10" r="1.5"/><circle cx="15" cy="10" r="1.5"/><path d="M11 12.5l1 1.5 1-1.5"/><path d="M4 8l2 2M20 8l-2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17.5A1.5 1.5 0 0 1 18.5 21H6.5A2.5 2.5 0 0 1 4 18.5v-14Z"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/><path d="m14 6 6 6-6 6"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.2h2"/></symbol>
+    <symbol id="i-apple-device" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3c.2 1.1-.3 2.2-1 3-.8.9-2 1.6-3.1 1.5-.2-1.1.4-2.3 1.1-3C13.3 3.6 14.5 3 15.5 3Z"/><path d="M18.8 17.4c-.5 1.1-.8 1.6-1.4 2.6-.9 1.4-2.2 3.1-3.7 3.1-1.4 0-1.8-.9-3.7-.9-1.9 0-2.4.9-3.7.9-1.5 0-2.7-1.6-3.6-3-2.5-3.9-2.8-8.5-1.2-11 1.1-1.8 2.9-2.9 4.6-2.9 1.7 0 2.8 1 4.2 1 1.4 0 2.2-1 4.2-1 1.5 0 3.1.8 4.2 2.2-3.7 2-3.1 7.3.1 9Z"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 6.5-2.6 6.5-6.3 0-3-1.8-4.9-3-6.7-.3 1.6-1.2 2.6-2 3-.2-2.6-1.2-5-3.5-6.9-.6 2.6-1.5 4-3 5.6C5.4 13 5.5 14.8 5.5 15.7 5.5 19.4 8 22 12 22Z"/></symbol>
+  </defs>
+</svg>
+
+<canvas id="stars"></canvas>
+<canvas id="embers"></canvas>
+
+<!-- ── NAV ── -->
+<nav class="nav">
+  <div class="nav-brand">
+    <svg class="icon" viewBox="0 0 24 24"><use href="#i-hat"/></svg>
+    <span class="brand-text">Nutri<span class="gold">Wizard</span></span>
+  </div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how">How It Works</a>
+    <a href="#vision">Vision Spell</a>
+    <a href="#available">Available On</a>
+  </div>
+  <div class="nav-actions">
+    <a href="/login" class="btn-ghost">Login</a>
+    <a href="/signup" class="btn-gold">Get Started</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#features">Features</a>
+  <a href="#how">How It Works</a>
+  <a href="#vision">Vision Spell</a>
+  <a href="#available">Available On</a>
+  <div class="mm-actions">
+    <a href="/login" class="btn-ghost">Login</a>
+    <a href="/signup" class="btn-gold">Get Started</a>
+  </div>
+</div>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="scene">
+    <div class="scene-sky"></div>
+    <div class="moon"></div>
+    <svg viewBox="0 0 1400 420" preserveAspectRatio="none">
+      <path fill="#0f0c1e" d="M0 420V220l40-18 30 12 24-30 36 20 20-40 44 24 16-52 30 18 26-60 40 30 18-70 34 26 22-46 40 20 16-56 46 30 20-34 36 18 14-64 40 22 24-40 44 26 18-50 36 16 20-44 40 20 16-38 44 24 24-56 40 22 18-30 40 16 14-40 46 24 20-44 40 20v300Z" opacity="0.9"/>
+      <path fill="#0a0815" d="M0 420V300l60-16 40 10 30-22 50 14 26-36 60 20 22-48 44 16 34-40 56 18 24-30 46 14 30-38 60 16 20-24 50 14 26-30 60 18 30-40 46 12 24-26 60 16v322Z"/>
+    </svg>
+  </div>
+
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow">
+        <svg class="icon" viewBox="0 0 24 24"><use href="#i-spark"/></svg>
+        AI Powered Nutrition &amp; Fitness Tracker
+        <svg class="icon" viewBox="0 0 24 24"><use href="#i-spark"/></svg>
+      </div>
+      <h1 class="hero-title">
+        <span class="l1">Your Magic.</span>
+        <span class="l2">Your Health.</span>
+        <span class="l3">Your Journey.</span>
+      </h1>
+      <p class="hero-sub">Track calories, analyze meals with AI, earn House Points, and unlock your healthiest self — one spell at a time.</p>
+      <p class="hero-tag">Track · Analyze · Transform</p>
+      <div class="hero-ctas">
+        <a href="/signup" class="btn-primary">
+          <svg class="icon" viewBox="0 0 24 24"><use href="#i-flame"/></svg>
+          Start Your Journey
+        </a>
+        <a href="#how" class="btn-secondary">
+          <svg class="icon" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
+          See How It Works
+        </a>
+      </div>
+    </div>
+
+    <div class="preview-wrap">
+      <div class="preview-card">
+        <div class="preview-corner">
+          <svg class="icon" viewBox="0 0 24 24"><use href="#i-spark"/></svg>
+          <svg class="icon" viewBox="0 0 24 24"><use href="#i-spark"/></svg>
+        </div>
+        <div class="preview-head">
+          <div class="preview-ring">
+            <svg viewBox="0 0 60 60">
+              <circle class="trk" cx="30" cy="30" r="26"/>
+              <circle class="fill" cx="30" cy="30" r="26"/>
+            </svg>
+            <div class="preview-ring-txt">72%</div>
+          </div>
+          <div>
+            <div class="preview-title">Today's Magic</div>
+            <div class="preview-sub">1,584 / 2,200 kcal</div>
+          </div>
+        </div>
+        <div class="preview-rows">
+          <div class="preview-row"><svg class="icon" viewBox="0 0 24 24"><use href="#i-cauldron"/></svg> Meal logged <b>Grilled Chicken</b></div>
+          <div class="preview-row"><svg class="icon" viewBox="0 0 24 24"><use href="#i-chart"/></svg> Protein goal <b>82%</b></div>
+          <div class="preview-row"><svg class="icon" viewBox="0 0 24 24"><use href="#i-trophy"/></svg> House Points <b>+50</b></div>
+        </div>
+        <div class="preview-badges">
+          <div class="preview-badge"><svg class="icon" viewBox="0 0 24 24"><use href="#i-flame"/></svg><span>Streak</span></div>
+          <div class="preview-badge"><svg class="icon" viewBox="0 0 24 24"><use href="#i-target"/></svg><span>Goals</span></div>
+          <div class="preview-badge"><svg class="icon" viewBox="0 0 24 24"><use href="#i-owl"/></svg><span>Insights</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Quote -->
+<div class="quote-strip reveal">
+  <svg class="icon" viewBox="0 0 24 24"><use href="#i-spark"/></svg>
+  <div>
+    “Discipline is the quiet spell that turns intention into strength.”
+    <span class="src">The NutriWizard Codex</span>
+  </div>
+  <svg class="icon" viewBox="0 0 24 24"><use href="#i-spark"/></svg>
+</div>
+
+<!-- Mini strip (matches reference 4-card row) -->
+<div class="mini-strip">
+  <div class="mini-card reveal">
+    <div class="mini-badge"><svg class="icon" viewBox="0 0 24 24"><use href="#i-cauldron"/></svg></div>
+    <h4>AI Food Recognition</h4>
+    <p>Upload a photo and get instant nutrition analysis.</p>
+  </div>
+  <div class="mini-card reveal">
+    <div class="mini-badge"><svg class="icon" viewBox="0 0 24 24"><use href="#i-chart"/></svg></div>
+    <h4>Track &amp; Analyze</h4>
+    <p>Track your meals and visualize your progress.</p>
+  </div>
+  <div class="mini-card reveal">
+    <div class="mini-badge"><svg class="icon" viewBox="0 0 24 24"><use href="#i-target"/></svg></div>
+    <h4>Goal &amp; Insights</h4>
+    <p>Get smart recommendations to reach your goals.</p>
+  </div>
+  <div class="mini-card reveal">
+    <div class="mini-badge"><svg class="icon" viewBox="0 0 24 24"><use href="#i-trophy"/></svg></div>
+    <h4>Stay Consistent</h4>
+    <p>Earn points, unlock achievements and more.</p>
+  </div>
+</div>
+
+<!-- ── FEATURES ── -->
+<section class="section" id="features">
+  <div class="section-header">
+    <div class="section-rule"></div>
+    <h2 class="section-title">Key Features</h2>
+    <div class="section-rule"></div>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <div class="feature-icon-wrap"><svg class="icon" viewBox="0 0 24 24"><use href="#i-flask"/></svg></div>
+      <h3>Calorie Calculator</h3>
+      <p>Get your personalized daily calorie needs based on your goals and body metrics.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon-wrap"><svg class="icon" viewBox="0 0 24 24"><use href="#i-book"/></svg></div>
+      <h3>Food &amp; Meal Tracking</h3>
+      <p>Log your meals easily and accurately with our vast nutrition database.</p>
+    </div>
+    <div class="feature-card featured reveal">
+      <div class="feature-badge">NEW</div>
+      <div class="feature-icon-wrap"><svg class="icon" viewBox="0 0 24 24"><use href="#i-camera"/></svg></div>
+      <h3>AI Food Recognition</h3>
+      <p>Upload a food photo and get instant nutrition analysis powered by Vision Spell AI.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon-wrap"><svg class="icon" viewBox="0 0 24 24"><use href="#i-chart"/></svg></div>
+      <h3>Progress &amp; Analytics</h3>
+      <p>Visualize your progress with beautiful graphs and detailed weekly reports.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon-wrap"><svg class="icon" viewBox="0 0 24 24"><use href="#i-crystal"/></svg></div>
+      <h3>Smart Suggestions</h3>
+      <p>AI suggests better food choices tailored to your health profile and goals.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon-wrap"><svg class="icon" viewBox="0 0 24 24"><use href="#i-trophy"/></svg></div>
+      <h3>Achievements</h3>
+      <p>Earn House Points and unlock magical rewards as you hit milestones.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── VISION SPELL ── -->
+<section class="section section-dark" id="vision">
+  <div class="section-header">
+    <div class="section-rule gold"></div>
+    <h2 class="section-title gold-title">Vision Spell — How It Works</h2>
+    <div class="section-rule gold"></div>
+  </div>
+  <div class="vision-steps">
+    <div class="vstep reveal">
+      <div class="vstep-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-camera"/></svg><span class="vstep-num">1</span></div>
+      <p>Upload Photo</p>
+    </div>
+    <div class="vstep-arrow"><svg class="icon" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></div>
+    <div class="vstep reveal">
+      <div class="vstep-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-crystal"/></svg><span class="vstep-num">2</span></div>
+      <p>AI Analyzes</p>
+    </div>
+    <div class="vstep-arrow"><svg class="icon" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></div>
+    <div class="vstep reveal">
+      <div class="vstep-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-check"/></svg><span class="vstep-num">3</span></div>
+      <p>Detects Food</p>
+    </div>
+    <div class="vstep-arrow"><svg class="icon" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></div>
+    <div class="vstep reveal">
+      <div class="vstep-result-box">
+        <div class="vstep-kcal">520 kcal</div>
+        <div class="vstep-macros"><span>P 35g</span><span>C 60g</span><span>F 18g</span></div>
+      </div>
+      <p>Nutrition Info</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── WHY ── -->
+<section class="section" id="how">
+  <div class="section-header">
+    <div class="section-rule"></div>
+    <h2 class="section-title">Why NutriWizard?</h2>
+    <div class="section-rule"></div>
+  </div>
+  <div class="why-grid">
+    <div class="why-item reveal">
+      <div class="why-icon-wrap"><svg class="icon" viewBox="0 0 24 24"><use href="#i-crystal"/></svg></div>
+      <div><h3>AI Food Recognition</h3><p>Upload a photo and get instant nutrition analysis. No manual entry needed.</p></div>
+    </div>
+    <div class="why-item reveal">
+      <div class="why-icon-wrap"><svg class="icon" viewBox="0 0 24 24"><use href="#i-target"/></svg></div>
+      <div><h3>Personalized Goals</h3><p>Set your goals and get a tailored plan just for you.</p></div>
+    </div>
+    <div class="why-item reveal">
+      <div class="why-icon-wrap"><svg class="icon" viewBox="0 0 24 24"><use href="#i-chart"/></svg></div>
+      <div><h3>Track &amp; Analyze</h3><p>Log your meals and track your daily progress with beautiful charts.</p></div>
+    </div>
+    <div class="why-item reveal">
+      <div class="why-icon-wrap"><svg class="icon" viewBox="0 0 24 24"><use href="#i-spark"/></svg></div>
+      <div><h3>Smart Insights</h3><p>AI-driven insights to keep you on the right path every day.</p></div>
+    </div>
+    <div class="why-item reveal">
+      <div class="why-icon-wrap"><svg class="icon" viewBox="0 0 24 24"><use href="#i-hat"/></svg></div>
+      <div><h3>Magical Experience</h3><p>A wizarding-world theme to keep you motivated every day.</p></div>
+    </div>
+    <div class="why-item reveal">
+      <div class="why-icon-wrap"><svg class="icon" viewBox="0 0 24 24"><use href="#i-owl"/></svg></div>
+      <div><h3>Gentle Reminders</h3><p>Timely nudges to log meals, hydrate, and move — never nagging.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── AVAILABLE ON ── -->
+<section class="section section-dark" id="available">
+  <div class="section-header">
+    <div class="section-rule gold"></div>
+    <h2 class="section-title gold-title">Available On</h2>
+    <div class="section-rule gold"></div>
+  </div>
+  <div class="available-grid">
+    <div class="avail-card reveal"><svg class="icon avail-icon" viewBox="0 0 24 24"><use href="#i-monitor"/></svg><p>Web</p></div>
+    <div class="avail-card reveal"><svg class="icon avail-icon" viewBox="0 0 24 24"><use href="#i-phone"/></svg><p>Android</p></div>
+    <div class="avail-card reveal"><svg class="icon avail-icon" viewBox="0 0 24 24"><use href="#i-apple-device"/></svg><p>iOS</p></div>
+  </div>
+  <p class="available-tagline">Your Magic. Your Health. Your Journey.</p>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer class="footer">
+  <div class="footer-brand">
+    <svg class="icon" viewBox="0 0 24 24"><use href="#i-hat"/></svg>
+    <span class="brand-text">Nutri<span class="gold">Wizard</span></span>
+  </div>
+  <p class="footer-copy">© 2026 NutriWizard. All rights reserved. Fuel Your Magic. Transform Your Life.</p>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+<script>
+  // ---------- Starfield ----------
+  (function(){
+    const c = document.getElementById('stars'); const ctx = c.getContext('2d');
+    let stars = [];
+    function resize(){ c.width = innerWidth; c.height = innerHeight; }
+    function init(){ stars = Array.from({length:140}, () => ({
+      x: Math.random()*c.width, y: Math.random()*c.height, r: Math.random()*1.3+0.3,
+      a: Math.random()*0.6+0.15, s: Math.random()*0.02+0.004, d: Math.random()>0.5?1:-1
+    })); }
+    resize(); init();
+    addEventListener('resize', () => { resize(); init(); });
+    (function draw(){
+      ctx.clearRect(0,0,c.width,c.height);
+      for(const s of stars){
+        ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+        ctx.fillStyle = `rgba(220,210,255,${s.a})`; ctx.fill();
+        s.a += s.s*s.d; if(s.a>0.75||s.a<0.1) s.d*=-1;
+      }
+      requestAnimationFrame(draw);
+    })();
+  })();
+
+  // ---------- Rising embers ----------
+  (function(){
+    const c = document.getElementById('embers'); const ctx = c.getContext('2d');
+    let particles = [];
+    function resize(){ c.width = innerWidth; c.height = innerHeight; }
+    function init(){ particles = Array.from({length:36}, () => spawn()); }
+    function spawn(){ return {
+      x: Math.random()*innerWidth, y: innerHeight + Math.random()*100,
+      r: Math.random()*1.8+0.6, speed: Math.random()*0.5+0.2,
+      drift: (Math.random()-0.5)*0.4, hue: Math.random()>0.5 ? 'gold' : 'purple',
+      a: Math.random()*0.5+0.2
+    };}
+    resize(); init();
+    addEventListener('resize', resize);
+    (function draw(){
+      ctx.clearRect(0,0,c.width,c.height);
+      for(const p of particles){
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle = p.hue==='gold' ? `rgba(242,216,121,${p.a})` : `rgba(124,92,252,${p.a})`;
+        ctx.fill();
+        p.y -= p.speed; p.x += p.drift;
+        if(p.y < -10){ Object.assign(p, spawn(), {y: innerHeight+10}); }
+      }
+      requestAnimationFrame(draw);
+    })();
+  })();
+
+  // ---------- Mobile menu ----------
+  (function(){
+    const btn = document.getElementById('menuBtn');
+    const menu = document.getElementById('mobileMenu');
+    if(!btn || !menu) return;
+    btn.addEventListener('click', () => {
+      const open = menu.classList.toggle('open');
+      btn.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      menu.classList.remove('open'); btn.classList.remove('open'); btn.setAttribute('aria-expanded','false');
+    }));
+  })();
+
+  // ---------- Scroll reveal ----------
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('show'); });
+  }, {threshold:0.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

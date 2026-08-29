@@ -1,0 +1,38 @@
+# ── Environment / secrets ──────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Python ──────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.Python
+build/
+dist/
+
+# ── Virtual environments ───────────────────────────────
+venv/
+.venv/
+env/
+ENV/
+
+# ── App data (generated at runtime, not source) ────────
+data/*.db
+data/*.db-journal
+data/*.sqlite
+data/*.sqlite3
+static/uploads/*
+!static/uploads/.gitkeep
+
+# ── Editors / OS cruft ──────────────────────────────────
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ── Logs ────────────────────────────────────────────────
+*.log
